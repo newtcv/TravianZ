@@ -59,9 +59,10 @@ if (isset($_GET['send']) && isset($_GET['from']))
 
 	$users_count = mysqli_fetch_assoc(mysqli_query($database->dblink,"SELECT count(*) as count FROM ".TB_PREFIX."users WHERE id != 0"));
 	$users_count = $users_count['count'];
-	if ($_GET['from'] + $max_per_pass <= $users_count) $plus = $max_per_pass; else $plus = $users_count - $_GET['from'];
+	$from = (int)$_GET['from'];
+	if ($from + $max_per_pass <= $users_count) $plus = $max_per_pass; else $plus = $users_count - $from;
 	$sql = "INSERT INTO ".TB_PREFIX."mdata (`target`, `owner`, `topic`, `message`, `viewed`, `archived`, `send`, `time`,`deltarget`,`delowner`,`alliance`,`player`,`coor`,`report`) VALUES ";
-	for($i = $_GET['from']; $i < ($_GET['from'] + $plus) ; $i++) {
+	for($i = $from; $i < ($from + $plus) ; $i++) {
 	if($i > 5){
 		if ($_SESSION['m_color'])
 		{
@@ -84,8 +85,8 @@ if (isset($_GET['send']) && isset($_GET['from']))
 	}
 	}
 	mysqli_query($database->dblink,$sql);
-	if (($users_count - $_GET['from']) > $max_per_pass) {
-	    header("Location: massmessage.php?send=true&from=",$_GET['from'] + $max_per_pass);
+	if (($users_count - $from) > $max_per_pass) {
+	    header("Location: massmessage.php?send=true&from=" . ($from + $max_per_pass));
 	    exit;
 	} else $done = true;
 }
