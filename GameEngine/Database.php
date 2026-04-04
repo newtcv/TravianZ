@@ -892,6 +892,26 @@ public function getBestOasisCropBonus($x, $y) {
 	 * @return array Returns the converted coordinates
 	 */
 	
+	public function get_map_tile_info($coord_x, $coord_y){
+		$coord_x = (int) $coord_x;
+		$coord_y = (int) $coord_y;
+		$tbp = TB_PREFIX;
+		$q = 'SELECT map_data.`id` AS village_id, map_data.`fieldtype`, map_data.`oasistype`, map_data.`occupied`, map_data.`image`, '.
+		 'oasis_data.`type`, '.
+		 'CASE '.
+		   'WHEN oasis_data.`owner` IS NOT NULL AND oasis_data.`owner` != 2 '.
+		   'THEN oasis_data.`owner` '.
+		   'ELSE village_data.`owner` '.
+		 'END AS owner_id, '.
+		 'u.`username` '.
+		 'FROM (SELECT * FROM `'.$tbp.'wdata` WHERE `x` = '.$coord_x.' AND `y` = '.$coord_y.') AS map_data '.
+		 'LEFT JOIN `'.$tbp.'odata` AS oasis_data ON map_data.`id` = oasis_data.`wref` '.
+		 'LEFT JOIN `'.$tbp.'vdata` AS village_data ON village_data.`wref` = map_data.`id` '.
+		 'LEFT JOIN `'.$tbp.'users` AS u ON u.`id` = COALESCE(oasis_data.`owner`, village_data.`owner`, 0);'; // todo check this db tables fields -- del doublings like oasistype = '2' and image = 'o2'
+		$result = mysqli_query($this->dblink, $q);
+		return mysqli_fetch_assoc($result);
+	}
+
 	function getVilWrefs($coordinatesArray) {
 	    list($coordinatesArray) = $this->escape_input($coordinatesArray);
 	    

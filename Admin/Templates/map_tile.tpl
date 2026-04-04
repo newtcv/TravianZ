@@ -12,25 +12,6 @@
 ##                                                                             ##
 #################################################################################
 
-function get_map_tile_info($coord_x, $coord_y){ // todo mv to queries file
-  $tbp = TB_PREFIX;
-  $q = 'SELECT map_data.`id` AS village_id, map_data.`fieldtype`, map_data.`oasistype`, map_data.`occupied`, map_data.`image`, '.
-   'oasis_data.`type`, '.
-   'CASE '.
-     'WHEN oasis_data.`owner` IS NOT NULL AND oasis_data.`owner` != 2 '.
-     'THEN oasis_data.`owner` '.
-     'ELSE village_data.`owner` '.
-   'END AS owner_id, '.
-   'u.`username` '.
-   'FROM (SELECT * FROM `'.$tbp.'wdata` WHERE `x` = '.$coord_x.' AND `y` = '.$coord_y.') AS map_data '.
-   'LEFT JOIN `'.$tbp.'odata` AS oasis_data ON map_data.`id` = oasis_data.`wref` '.
-   'LEFT JOIN `'.$tbp.'vdata` AS village_data ON village_data.`wref` = map_data.`id` '.
-   'LEFT JOIN `'.$tbp.'users` AS u ON u.`id` = COALESCE(oasis_data.`owner`, village_data.`owner`, 0);'; // todo check this db tables fields -- del doublings like oasistype = '2' and image = 'o2'
-  $result = mysqli_query($GLOBALS['link'], $q);
-  return mysqli_fetch_assoc($result);
-}
-
-
 function upd_oasis_to_oasis($village_id, $new_oasis_type){ // $village_id aka wref
   mysqli_begin_transaction($GLOBALS['link']);
   $q = 'UPDATE `'.TB_PREFIX.'odata` SET `type` = '.$new_oasis_type.' WHERE `wref` = '.$village_id;
@@ -218,7 +199,7 @@ if(isset($_GET['do_save'])){ // update map tile type
   if($coord_y > WORLD_MAX){ $coord_y = WORLD_MAX; }
   if($coord_y < (-WORLD_MAX)){ $coord_y = (-WORLD_MAX); }
   
-  $row = get_map_tile_info($coord_x, $coord_y);
+  $row = $database->get_map_tile_info($coord_x, $coord_y);
   
   $is_not_oasis_tile_type = ($row['oasistype'] == 0); // not oasis but village - valley - field
   
@@ -253,7 +234,7 @@ if(isset($_GET['do_save'])){ // update map tile type
   if($coord_y > WORLD_MAX){ $coord_y = WORLD_MAX; }
   if($coord_y < (-WORLD_MAX)){ $coord_y = (-WORLD_MAX); }
   
-  $row = get_map_tile_info($coord_x, $coord_y);
+  $row = $database->get_map_tile_info($coord_x, $coord_y);
   
   //print_r($row);
   
