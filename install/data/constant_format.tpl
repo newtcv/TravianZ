@@ -317,6 +317,14 @@ define("NEW_FUNCTIONS_MEDAL_3YEAR", %NEW_FUNCTIONS_MEDAL_3YEAR%);
 define("NEW_FUNCTIONS_MEDAL_5YEAR", %NEW_FUNCTIONS_MEDAL_5YEAR%);
 define("NEW_FUNCTIONS_MEDAL_10YEAR", %NEW_FUNCTIONS_MEDAL_10YEAR%);
 
+//////////////////////////////////
+//   ****  BUILDING TYPES  **** //
+//////////////////////////////////
+define("BTYPE_WAREHOUSE", 10);
+define("BTYPE_GRANARY", 11);
+define("BTYPE_GREAT_WAREHOUSE", 38);
+define("BTYPE_GREAT_GRANARY", 39);
+
 
 //////////////////////////////////////////
 //   ****  DO NOT EDIT SETTINGS  ****   //
