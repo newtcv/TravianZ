@@ -236,8 +236,11 @@ class Automation {
         	//Remove the time limit, otherwise deleting players with 80 or more villages couldn't be deleted in one run
         	@set_time_limit(0);
         	
+            $deletedUids = [];
+
             foreach($needDelete as $need) {
                 $need['uid'] = (int) $need['uid'];
+                $deletedUids[] = $need['uid'];
                 
                 //Get the villages which have to be deleted
                 $needVillages = $database->getVillagesID($need['uid']);
@@ -267,21 +270,28 @@ class Automation {
                 }
 
                 if (isset($alliance)) $database->deleteAlliance($alliance);
-                
-                $q = "DELETE FROM ".TB_PREFIX."hero where uid = ".$need['uid'];
-                $database->query($q);
+            }
 
-                $q = "DELETE FROM ".TB_PREFIX."mdata where target = ".$need['uid']." or owner = ".$need['uid'];
-                $database->query($q);
+            if (!empty($deletedUids)) {
+                $chunks = array_chunk($deletedUids, 1000);
+                foreach ($chunks as $chunk) {
+                    $uids = implode(',', $chunk);
 
-                $q = "DELETE FROM ".TB_PREFIX."ndata where uid = ".$need['uid'];
-                $database->query($q);
+                    $q = "DELETE FROM ".TB_PREFIX."hero where uid IN (".$uids.")";
+                    $database->query($q);
 
-                $q = "DELETE FROM ".TB_PREFIX."users where id = ".$need['uid'];
-                $database->query($q);
+                    $q = "DELETE FROM ".TB_PREFIX."mdata where target IN (".$uids.") or owner IN (".$uids.")";
+                    $database->query($q);
 
-                $q = "DELETE FROM ".TB_PREFIX."deleting where uid = ".$need['uid'];
-                $database->query($q);
+                    $q = "DELETE FROM ".TB_PREFIX."ndata where uid IN (".$uids.")";
+                    $database->query($q);
+
+                    $q = "DELETE FROM ".TB_PREFIX."users where id IN (".$uids.")";
+                    $database->query($q);
+
+                    $q = "DELETE FROM ".TB_PREFIX."deleting where uid IN (".$uids.")";
+                    $database->query($q);
+                }
             }
         }
     }
