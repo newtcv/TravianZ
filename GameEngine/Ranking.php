@@ -179,16 +179,15 @@
 
 			public function getAllianceRank($id) {
 				$this->procARankArray();
+				reset($this->rankarray);
 				while(1) {
 					if(count($this->rankarray) > 1) {
 						$key = key($this->rankarray);
 						if(isset ($this->rankarray[$key]["id"]) && $this->rankarray[$key]["id"] === $id) {
 							return $key;
-							break;
 						} else {
 							if(!next($this->rankarray)) {
 								return false;
-								break;
 							}
 						}
 					} else {
