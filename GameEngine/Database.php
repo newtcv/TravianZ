@@ -8465,42 +8465,26 @@ References: User ID/Message ID, Mode
     References:
     *****************************************/
 
-   function setvacmode($uid, $days) {
-        // TODO: refactor vacation mode
-        list ($uid, $days) = $this->escape_input((int) $uid, (int) $days);
-        $days1 = 60 * 60 * 24 * $days;
-        $time = time() + $days1;
-        $q = "UPDATE " . TB_PREFIX . "users SET vac_mode = '1' , vac_time=" . $time . " WHERE id=" . $uid . "";
-        $result = mysqli_query($this->dblink, $q);
-		return;
+    function setvacmode($uid, $days) {
+        $uid = (int) $uid;
+        $days = (int) $days;
+        $time = time() + (86400 * $days);
+        $q = "UPDATE " . TB_PREFIX . "users SET vac_mode = 1, vac_time = $time WHERE id = $uid";
+        mysqli_query($this->dblink, $q);
     }
 
-    function removevacationmode($uid){
-        // TODO: refactor vacation mode
-        list ($uid) = $this->escape_input((int) $uid);
-        $q = "UPDATE " . TB_PREFIX . "users SET vac_mode = '0' , vac_time='0' WHERE id=" . $uid . "";
-        $result = mysqli_query($this->dblink, $q);
-		return;
+    function removevacationmode($uid) {
+        $uid = (int) $uid;
+        $q = "UPDATE " . TB_PREFIX . "users SET vac_mode = 0, vac_time = 0 WHERE id = $uid";
+        mysqli_query($this->dblink, $q);
     }
 
-    function getvacmodexy($wref){
-        // TODO: refactor vacation mode
-        list ($wref) = $this->escape_input((int) $wref);
-        $q = "SELECT id,oasistype,occupied FROM " . TB_PREFIX . "wdata where id = $wref";
-        $result = mysqli_query($this->dblink, $q);
-        $dbarray = mysqli_fetch_array($result);
-        if ($dbarray['occupied'] != 0 && $dbarray['oasistype'] == 0) {
-            $q1 = "SELECT owner FROM " . TB_PREFIX . "vdata where wref = " . (int) $dbarray['id'] . "";
-            $result1 = mysqli_query($this->dblink, $q1);
-            $dbarray1 = mysqli_fetch_array($result1);
-            if ($dbarray1['owner'] != 0) {
-                $q2 = "SELECT vac_mode,vac_time FROM " . TB_PREFIX . "users where id = " . (int) $dbarray1['owner'] . "";
-                $result2 = mysqli_query($this->dblink, $q2);
-                $dbarray2 = mysqli_fetch_array($result2);
-                return $dbarray2['vac_mode'] == 1;
-            }
-        } 
-        else return false;
+    function getvacmodexy($wref) {
+        $owner = (int) $this->getVillageField($wref, 'owner');
+        if ($owner != 0) {
+            return $this->getUserField($owner, 'vac_mode', 0) == 1;
+        }
+        return false;
     }
 
     // no need to cache this method
