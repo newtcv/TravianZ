@@ -278,7 +278,7 @@ class Building {
 			case 15: return MAINBUILDING;
 			case 16: return RALLYPOINT;
 			case 17: return MARKETPLACE;
-			case 18: return EMBASSY;
+			case BTYPE_EMBASSY: return EMBASSY;
 			case 19: return BARRACKS;
 			case 20: return STABLE;
 			case 21: return WORKSHOP;
@@ -516,7 +516,7 @@ class Building {
             case 16: return !$isBuilt;
             
             case 17: return $this->getTypeLevel(15) >= 3 && $this->getTypeLevel(10) >= 1 && $this->getTypeLevel(11) >= 1 && !$isBuilt;
-            case 18: return $this->getTypeLevel(15) >= 1 && !$isBuilt;
+            case BTYPE_EMBASSY: return $this->getTypeLevel(15) >= 1 && !$isBuilt;
             case 19: return $this->getTypeLevel(15) >= 3 && $this->getTypeLevel(16) >= 1 && !$isBuilt;
             case 20: return $this->getTypeLevel(12) >= 3 && $this->getTypeLevel(22) >= 5 && !$isBuilt;
             case 21: return $this->getTypeLevel(22) >= 10 && $this->getTypeLevel(15) >= 5 && !$isBuilt;
@@ -524,7 +524,7 @@ class Building {
             case 23: return !$isBuilt || $this->getTypeLevel($id) == 10;
             case 24: return $this->getTypeLevel(22) >= 10 && $this->getTypeLevel(15) >= 10 && !$isBuilt;
             case 25: return $this->getTypeLevel(15) >= 5 && !$isBuilt && !$this->getTypeField(26);
-            case 26: return $this->getTypeLevel(18) >= 1 && $this->getTypeLevel(15) >= 5 && !$isBuilt && !$this->isCastleBuilt() && !$this->getTypeField(25);
+            case 26: return $this->getTypeLevel(BTYPE_EMBASSY) >= 1 && $this->getTypeLevel(15) >= 5 && !$isBuilt && !$this->isCastleBuilt() && !$this->getTypeField(25);
             case 27: return $this->getTypeLevel(15) >= 10 && !$isBuilt;
             case 28: return $this->getTypeLevel(17) == 20 && $this->getTypeLevel(20) >= 10 && !$isBuilt;
             case 29: return $this->getTypeLevel(19) == 20 && $village->capital == 0 && !$isBuilt;
@@ -751,7 +751,7 @@ class Building {
                         if (!isset($exclude_master) && $database->query($q) && ($enought_res == 1 || $jobs['master'] == 0)) {
                             $database->modifyPop($jobs['wid'],$resource['pop'],0);
                             $deletIDs[] = (int) $jobs['id'];
-                            if($jobs['type'] == 18) {
+                            if($jobs['type'] == BTYPE_EMBASSY) {
                                 $owner = $database->getVillageField($jobs['wid'],"owner");
                                 $max = $bid18[$level]['attri'];
                                 $q = "UPDATE ".TB_PREFIX."alidata set max = $max where leader = $owner";

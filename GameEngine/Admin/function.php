@@ -319,7 +319,7 @@ class funct
             case 17:
                 $build = "Marketplace";
                 break;
-            case 18:
+            case BTYPE_EMBASSY:
                 $build = "Embassy";
                 break;
             case 19:

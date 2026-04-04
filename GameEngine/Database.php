@@ -4660,7 +4660,7 @@ References: User ID/Message ID, Mode
 		global $building, $village, $session;
 
 		// check if we're not demolishing an Embassy if the player is in an alliance
-		if ($this->getFieldType($wid,$field) == 18 && $session->alliance) {
+		if ($this->getFieldType($wid,$field) == BTYPE_EMBASSY && $session->alliance) {
 
 		    // get field level, alliance members count and the minimum
 		    // level of Embassy to be able to hold this number of people
@@ -4681,12 +4681,12 @@ References: User ID/Message ID, Mode
 		        // check if we have any other players in this alliance left
 		        if ($membersCount > 1) {
 		            // check if this player has only 1 last Embassy on a sufficient level
-		            if ($this->getSingleFieldTypeCount($session->uid, 18, '>=', $minEmbassyLevel) == 1) {
+		            if ($this->getSingleFieldTypeCount($session->uid, BTYPE_EMBASSY, '>=', $minEmbassyLevel) == 1) {
     		            // cannot demolish Embassy further until the player quits the alliance,
     		            // as they are founder and there are still other players in the alliance,
     		            // thus destroying Embassy would evict this player from the alliance
     		            // and leave a new random leader
-    		            return 18;
+		            return BTYPE_EMBASSY;
 		            }
 		        }
 		    }
@@ -4748,7 +4748,7 @@ References: User ID/Message ID, Mode
 	        foreach ($res as $key) {
 	            // if this building being demolished is an Embassy or was demolished completely
 	            // and the player is in an alliance, check and update their alliance status
-	            if (($key['alliance'] > 0) && ($key['lvl'] == 0 || $this->getFieldType($wid, $key['buildnumber']) == 18)) {
+	            if (($key['alliance'] > 0) && ($key['lvl'] == 0 || $this->getFieldType($wid, $key['buildnumber']) == BTYPE_EMBASSY)) {
                     $this->checkAllianceEmbassiesStatus($key, true);
                 }
 	        }
@@ -4837,8 +4837,7 @@ References: User ID/Message ID, Mode
             // if they are not an alliance owner, simply check whether we have any Embassies
             // at lvl 1+ standing somewhere
             if (!$isOwner) {
-                // TODO: replace magic numbers by constants (18 = Embassy)
-                if ($this->getSingleFieldTypeCount($userData['id'], 18, '>=', 1, $use_cache) < $minimumExistingEmbassyRecords) {
+                if ($this->getSingleFieldTypeCount($userData['id'], BTYPE_EMBASSY, '>=', 1, $use_cache) < $minimumExistingEmbassyRecords) {
 
                     // the player has no more Embassies, evict them from the alliance
                     mysqli_query($this->dblink, 'UPDATE '.TB_PREFIX.'users SET alliance = 0 WHERE id = '.$userData['id']);
@@ -4899,8 +4898,7 @@ References: User ID/Message ID, Mode
                     ($userData['lvl'] <= $minAllianceEmbassyLevel)
                     &&
                     // check for standing Embassies with sufficient level
-                    // TODO: replace magic numbers by constants (18 = Embassy)
-                    ($this->getSingleFieldTypeCount($userData['id'], 18, '>=', $minAllianceEmbassyLevel, false, $use_cache) < $minimumExistingEmbassyRecords)
+                    ($this->getSingleFieldTypeCount($userData['id'], BTYPE_EMBASSY, '>=', $minAllianceEmbassyLevel, false, $use_cache) < $minimumExistingEmbassyRecords)
                 );
 
                 // the Embassy got damaged below a sufficient level and there are no more Embassies
@@ -4957,7 +4955,7 @@ References: User ID/Message ID, Mode
                         // founder and member of their alliance
                         if ($membersCount > 1) {
                             foreach ($members as $member) {
-                                if (!$newLeaderFound && $this->getSingleFieldTypeCount($member['id'], 18, '>=', $minAllianceEmbassyLevel) >= 1) {
+                                if (!$newLeaderFound && $this->getSingleFieldTypeCount($member['id'], BTYPE_EMBASSY, '>=', $minAllianceEmbassyLevel) >= 1) {
                                     // found a new leader for the alliance
                                     $newLeaderFound = true;
                                     $newleader = $member['id'];
@@ -5021,7 +5019,7 @@ References: User ID/Message ID, Mode
                         } else {
                             // let's determine whether to keep currently attacked player
                             // in the alliance or not
-                            if ($userData['lvl'] > 0 || $this->getSingleFieldTypeCount($member['id'], 18, '>=', 1, $use_cache) >= $minimumExistingEmbassyRecords) {
+                            if ($userData['lvl'] > 0 || $this->getSingleFieldTypeCount($member['id'], BTYPE_EMBASSY, '>=', 1, $use_cache) >= $minimumExistingEmbassyRecords) {
                                 $keepCurrentPlayer = true;
                             } else {
                                 $keepCurrentPlayer = false;
