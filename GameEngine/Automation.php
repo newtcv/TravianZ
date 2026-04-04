@@ -4198,34 +4198,47 @@ class Automation {
             //Part of the bonus for top 10 attack + defense out
             //Top10 attackers
             $result = mysqli_query($database->dblink,"SELECT id FROM ".TB_PREFIX."users WHERE id > 5 AND access < 8 ORDER BY ap DESC, id DESC Limit 10");
+            $topAttackers = [];
             while($row = mysqli_fetch_array($result)){
+                $topAttackers[] = (int) $row['id'];
+            }
 
-                //Top 10 defenders
-                $result2 = mysqli_query($database->dblink,"SELECT id FROM ".TB_PREFIX."users WHERE id > 5 AND access < 8 ORDER BY dp DESC, id DESC Limit 10");
-                while($row2 = mysqli_fetch_array($result2)){
-                    if($row['id']==$row2['id']){
+            //Top 10 defenders
+            $result2 = mysqli_query($database->dblink,"SELECT id FROM ".TB_PREFIX."users WHERE id > 5 AND access < 8 ORDER BY dp DESC, id DESC Limit 10");
+            $topDefenders = [];
+            while($row2 = mysqli_fetch_array($result2)){
+                $topDefenders[] = (int) $row2['id'];
+            }
 
-                        $query3="SELECT Count(*) FROM ".TB_PREFIX."medal WHERE userid=".(int) $row['id']." AND categorie = 5";
-                        $result3=mysqli_query($database->dblink,$query3);
-                        $row3=mysqli_fetch_row($result3);
+            $intersect = array_intersect($topAttackers, $topDefenders);
+            if(count($intersect) > 0){
+                $query3="SELECT userid, Count(*) FROM ".TB_PREFIX."medal WHERE userid IN (" . implode(',', $intersect) . ") AND categorie = 5 GROUP BY userid";
+                $result3=mysqli_query($database->dblink,$query3);
+                $counts = [];
+                if($result3) {
+                    while($row3 = mysqli_fetch_row($result3)) {
+                        $counts[(int)$row3[0]] = (int)$row3[1];
+                    }
+                }
 
-                        //Look what color the ribbon must have
-                        if($row3[0]<='2'){
-                            $img="t22".$row3[0]."_1";
-                            switch ($row3[0]) {
-                                case "0":
-                                    $tekst="";
-                                    break;
-                                case "1":
-                                    $tekst="twice ";
-                                    break;
-                                case "2":
-                                    $tekst="three times ";
-                                    break;
-                            }
-                            $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '5', '0', '".(int) $week."', '".$tekst."', '".$img."')";
-                            $resul=mysqli_query($database->dblink,$quer);
+                foreach($intersect as $intersect_id) {
+                    $count = isset($counts[$intersect_id]) ? $counts[$intersect_id] : 0;
+                    //Look what color the ribbon must have
+                    if($count <= 2){
+                        $img="t22".$count."_1";
+                        switch ($count) {
+                            case 0:
+                                $tekst="";
+                                break;
+                            case 1:
+                                $tekst="twice ";
+                                break;
+                            case 2:
+                                $tekst="three times ";
+                                break;
                         }
+                        $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $intersect_id.", '5', '0', '".(int) $week."', '".$tekst."', '".$img."')";
+                        $resul=mysqli_query($database->dblink,$quer);
                     }
                 }
             }
@@ -4574,35 +4587,48 @@ class Automation {
                 $resul=mysqli_query($database->dblink,$quer);
             }
 
-            $result = mysqli_query($database->dblink,"SELECT * FROM ".TB_PREFIX."alidata ORDER BY ap DESC, id DESC Limit 10");
+            $result = mysqli_query($database->dblink,"SELECT id FROM ".TB_PREFIX."alidata ORDER BY ap DESC, id DESC Limit 10");
+            $topAttackersAli = [];
             while($row = mysqli_fetch_array($result)){
+                $topAttackersAli[] = (int) $row['id'];
+            }
 
-                //Pak de top10 verdedigers
-                $result2 = mysqli_query($database->dblink,"SELECT id FROM ".TB_PREFIX."alidata ORDER BY dp DESC, id DESC Limit 10");
-                while($row2 = mysqli_fetch_array($result2)){
-                    if($row['id']==$row2['id']){
+            //Pak de top10 verdedigers
+            $result2 = mysqli_query($database->dblink,"SELECT id FROM ".TB_PREFIX."alidata ORDER BY dp DESC, id DESC Limit 10");
+            $topDefendersAli = [];
+            while($row2 = mysqli_fetch_array($result2)){
+                $topDefendersAli[] = (int) $row2['id'];
+            }
 
-                        $query3="SELECT Count(*) FROM ".TB_PREFIX."allimedal WHERE allyid=".(int) $row['id']." AND categorie = 5";
-                        $result3=mysqli_query($database->dblink,$query3);
-                        $row3=mysqli_fetch_row($result3);
+            $intersectAli = array_intersect($topAttackersAli, $topDefendersAli);
+            if(count($intersectAli) > 0){
+                $query3="SELECT allyid, Count(*) FROM ".TB_PREFIX."allimedal WHERE allyid IN (" . implode(',', $intersectAli) . ") AND categorie = 5 GROUP BY allyid";
+                $result3=mysqli_query($database->dblink,$query3);
+                $countsAli = [];
+                if($result3) {
+                    while($row3 = mysqli_fetch_row($result3)) {
+                        $countsAli[(int)$row3[0]] = (int)$row3[1];
+                    }
+                }
 
-                        //Look what color the ribbon must have
-                        if($row3[0]<='2'){
-                            $img="t22".$row3[0]."_1";
-                            switch ($row3[0]) {
-                                case "0":
-                                    $tekst="";
-                                    break;
-                                case "1":
-                                    $tekst="twice ";
-                                    break;
-                                case "2":
-                                    $tekst="three times ";
-                                    break;
-                            }
-                            $quer="insert into ".TB_PREFIX."allimedal(allyid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '5', '0', '".$allyweek."', '".$tekst."', '".$img."')";
-                            $resul=mysqli_query($database->dblink,$quer);
+                foreach($intersectAli as $intersect_id) {
+                    $count = isset($countsAli[$intersect_id]) ? $countsAli[$intersect_id] : 0;
+                    //Look what color the ribbon must have
+                    if($count <= 2){
+                        $img="t22".$count."_1";
+                        switch ($count) {
+                            case 0:
+                                $tekst="";
+                                break;
+                            case 1:
+                                $tekst="twice ";
+                                break;
+                            case 2:
+                                $tekst="three times ";
+                                break;
                         }
+                        $quer="insert into ".TB_PREFIX."allimedal(allyid, categorie, plaats, week, points, img) values(".(int) $intersect_id.", '5', '0', '".$allyweek."', '".$tekst."', '".$img."')";
+                        $resul=mysqli_query($database->dblink,$quer);
                     }
                 }
             }
