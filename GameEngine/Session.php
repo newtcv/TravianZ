@@ -32,31 +32,35 @@ for ($i = 0; $i < 5; $i++) {
     }
 }
 
-if(!file_exists($autoprefix.'GameEngine/config.php')) {
-    header("Location: install/");
-    exit;
-}
+if (!defined('TESTING')) {
+	if(!file_exists($autoprefix.'GameEngine/config.php')) {
+		header("Location: install/");
+		exit;
+	}
 
-$script_name = ($_SERVER['REQUEST_URI'] == 'karte.php') ? 'karte' : $_SERVER['REQUEST_URI'];
-include_once ("Battle.php");
-include_once ("Data/buidata.php");
-include_once ("Data/cp.php");
-include_once ("Data/cel.php");
-include_once ("Data/resdata.php");
-include_once ("Data/unitdata.php");
-include_once ("Data/hero_full.php");
-include_once ("config.php");
-include_once ("Database.php");
-include_once ("Mailer.php");
-include_once ("Form.php");
-include_once ("Generator.php");
-include_once ("Multisort.php");
-include_once ("Ranking.php");
-include_once ("Lang/" . LANG . ".php");
-include_once ("Logging.php");
-include_once ("Message.php");
-include_once ("Alliance.php");
-include_once ("Profile.php");
+	$script_name = (isset($_SERVER['REQUEST_URI']) && $_SERVER['REQUEST_URI'] == 'karte.php') ? 'karte' : ($_SERVER['REQUEST_URI'] ?? '');
+	include_once ("Battle.php");
+	include_once ("Data/buidata.php");
+	include_once ("Data/cp.php");
+	include_once ("Data/cel.php");
+	include_once ("Data/resdata.php");
+	include_once ("Data/unitdata.php");
+	include_once ("Data/hero_full.php");
+	include_once ("config.php");
+	include_once ("Database.php");
+	include_once ("Mailer.php");
+	include_once ("Form.php");
+	include_once ("Generator.php");
+	include_once ("Multisort.php");
+	include_once ("Ranking.php");
+}
+if (!defined('TESTING')) {
+	include_once ("Lang/" . LANG . ".php");
+	include_once ("Logging.php");
+	include_once ("Message.php");
+	include_once ("Alliance.php");
+	include_once ("Profile.php");
+}
 
 class Session {
 
@@ -368,16 +372,19 @@ class Session {
 				}
 			}
 };
-$session = new Session;
-$form = new Form;
 
-// if there is no user, we'd try to load messages for user with ID 0, which is wrong
-if (!empty($_SESSION['id_user'])) {
-    $message = new Message;
+if (!defined('TESTING')) {
+	$session = new Session;
+	$form = new Form;
 
-    // create a global user variable which will later be removed from here
-    // and created + retrieved either via Service Locator or other DI concept
-    $user = new User((int) $_SESSION['id_user'], $database);
+	// if there is no user, we'd try to load messages for user with ID 0, which is wrong
+	if (!empty($_SESSION['id_user'])) {
+	    $message = new Message;
+
+	    // create a global user variable which will later be removed from here
+	    // and created + retrieved either via Service Locator or other DI concept
+	    $user = new User((int) $_SESSION['id_user'], $database);
+	}
 }
 
 ?>
