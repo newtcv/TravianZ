@@ -422,6 +422,8 @@ class MYSQLi_DB implements IDbConnection {
 	    $this->password = $password;
 	    $this->dbname   = $dbname;
 
+	    if (defined('TEST_MODE') && TEST_MODE) return;
+
 	    // connect to the DB
 	    if (!$this->connect()) die(mysqli_error($this->dblink));
 

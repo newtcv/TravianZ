@@ -131,13 +131,16 @@ class Session {
                 $logging->addLoginLog($dbarray['id'], $_SERVER['REMOTE_ADDR']);
 
                 if ($dbarray['id'] == 1) {
-				    header("Location: nachrichten.php");
-				    exit;
+				    $this->redirectAndExit("nachrichten.php");
 				} else {
-				    header("Location: dorf1.php");
-				    exit;
+				    $this->redirectAndExit("dorf1.php");
 				}
 			}
+
+            protected function redirectAndExit($url) {
+                header("Location: " . $url);
+                exit;
+            }
 
 			public function Logout() {
 				global $database;
@@ -368,16 +371,19 @@ class Session {
 				}
 			}
 };
-$session = new Session;
-$form = new Form;
 
-// if there is no user, we'd try to load messages for user with ID 0, which is wrong
-if (!empty($_SESSION['id_user'])) {
-    $message = new Message;
+if (!defined('TEST_MODE') || !TEST_MODE) {
+    $session = new Session;
+    $form = new Form;
 
-    // create a global user variable which will later be removed from here
-    // and created + retrieved either via Service Locator or other DI concept
-    $user = new User((int) $_SESSION['id_user'], $database);
+    // if there is no user, we'd try to load messages for user with ID 0, which is wrong
+    if (!empty($_SESSION['id_user'])) {
+        $message = new Message;
+
+        // create a global user variable which will later be removed from here
+        // and created + retrieved either via Service Locator or other DI concept
+        $user = new User((int) $_SESSION['id_user'], $database);
+    }
 }
 
 ?>
