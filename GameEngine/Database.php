@@ -8476,11 +8476,9 @@ References: User ID/Message ID, Mode
     }
 
     function removevacationmode($uid){
-        // TODO: refactor vacation mode
-        list ($uid) = $this->escape_input((int) $uid);
-        $q = "UPDATE " . TB_PREFIX . "users SET vac_mode = '0' , vac_time='0' WHERE id=" . $uid . "";
-        $result = mysqli_query($this->dblink, $q);
-		return;
+        $uid = (int) $uid;
+        $q = "UPDATE " . TB_PREFIX . "users SET vac_mode = 0, vac_time = 0 WHERE id = $uid";
+        mysqli_query($this->dblink, $q);
     }
 
     function getvacmodexy($wref){
