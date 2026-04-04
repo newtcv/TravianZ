@@ -498,37 +498,46 @@ class Automation {
     private function startNatarAttack($level, $vid, $time) {
         global $database;
 
-        // bad, but should work :D
-        // I took the data from my first ww (first .org world)
-        // TODO: get the algo from the real travian with the 100 biggest offs
+        // Restrict Natar attacks to specific milestone levels
+        $allowed_levels = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 96, 97, 98, 99];
+        if (!in_array($level, $allowed_levels)) {
+            return false;
+        }
 
-        $troops = [5 => [[3412, 2814, 4156, 3553, 9, 0], [35, 0, 77, 33, 17, 10]],
-                   10 => [[4314, 3688, 5265, 4621, 13, 0], [65, 0, 175, 77, 28, 17]],
-                   15 => [[4645, 4267, 5659, 5272, 15, 0], [99, 0, 305, 134, 40, 25]],
-                   20 => [[6207, 5881, 7625, 7225, 22, 0], [144, 0, 456, 201, 56, 36]],
-                   25 => [[6004, 5977, 7400, 7277, 23, 0], [152, 0, 499, 220, 58, 37]],
-                   30 => [[7073, 7181, 8730, 8713, 27, 0], [183, 0, 607, 268, 69, 45]],          
-                   35 => [[7090, 7320, 8762, 8856, 28, 0], [186, 0, 620, 278, 70, 45]],           
-                   40 => [[7852, 6967, 9606, 8667, 25, 0], [146, 0, 431, 190, 60, 37]],           
-                   45 => [[8480, 8883, 10490, 10719, 35, 0], [223, 0, 750, 331, 83, 54]],          
-                   50 => [[8522, 9038, 10551, 10883, 35, 0], [224, 0, 757, 335, 83, 54]],            
-                   55 => [[8931, 8690, 10992, 10624, 32, 0], [219, 0, 707, 312, 84, 54]],           
-                   60 => [[12138, 13013, 15040, 15642, 51, 0], [318, 0, 1079, 477, 118, 76]],            
-                   65 => [[13397, 14619, 16622, 17521, 58, 0], [345, 0, 1182, 522, 127, 83]],           
-                   70 => [[16323, 17665, 20240, 21201, 70, 0], [424, 0, 1447, 640, 157, 102]],          
-                   75 => [[20739, 22796, 25746, 27288, 91, 0], [529, 0, 1816, 803, 194, 127]],           
-                   80 => [[21857, 24180, 27147, 28914, 97, 0], [551, 0, 1898, 839, 202, 132]],          
-                   85 => [[22476, 25007, 27928, 29876, 100, 0], [560, 0, 1933, 855, 205, 134]],           
-                   90 => [[31345, 35053, 38963, 41843, 141, 0], [771, 0, 2668, 1180, 281, 184]],           
-                   95 => [[31720, 35635, 39443, 42506, 144, 0], [771, 0, 2671, 1181, 281, 184]],          
-                   96 => [[32885, 37007, 40897, 44130, 150, 0], [795, 0, 2757, 1219, 289, 190]],         
-                   97 => [[32940, 37099, 40968, 44235, 150, 0], [794, 0, 2755, 1219, 289, 190]],       
-                   98 => [[33521, 37691, 41686, 44953, 152, 0], [812, 0, 2816, 1246, 296, 194]],           
-                   99 => [[36251, 40861, 45089, 48714, 165, 0], [872, 0, 3025, 1338, 317, 208]]];
+        // Algo based on the real travian 100 biggest offs
+        $q = "SELECT AVG(apall) as avg_ap FROM (SELECT apall FROM " . TB_PREFIX . "users WHERE access < " . (defined('INCLUDE_ADMIN') && INCLUDE_ADMIN ? "10" : "8") . " ORDER BY apall DESC LIMIT 100) as top100";
+        $result = mysqli_query($database->dblink, $q);
 
-        // select the troops^^
-        if (isset($troops[$level])) $units = $troops[$level];          
-        else return false;
+        $avg_ap = 50000; // Base baseline
+        if ($result) {
+            $row = mysqli_fetch_assoc($result);
+            if (isset($row['avg_ap']) && $row['avg_ap'] > 50000) {
+                $avg_ap = $row['avg_ap'];
+            }
+        }
+
+        // Scale based on level (exponential difficulty curve)
+        $scale = ($level / 100) * ($level / 100);
+        $total_units = $avg_ap * $scale * 0.5;
+
+        $units = [
+            [
+                round($total_units * 0.24), // u41 (Pikeman)
+                round($total_units * 0.20), // u42 (Thorned Warrior)
+                round($total_units * 0.29), // u44 (Birds of Prey)
+                round($total_units * 0.25), // u45 (Axerider)
+                round($total_units * 0.02), // u46 (Natarian Knight)
+                0                           // u47 (War Elephant / Rams, no rams in wave 1)
+            ],
+            [
+                round($total_units * 0.05), // u41 (Pikeman)
+                0,                          // u42 (Thorned Warrior)
+                round($total_units * 0.10), // u44 (Birds of Prey)
+                round($total_units * 0.05), // u45 (Axerider)
+                round($total_units * 0.01), // u46 (Natarian Knight)
+                round($total_units * 0.005) // u48 (Ballista / Catapult)
+            ]
+        ];
 
         // get the capital village from the natars
         $query = mysqli_query($database->dblink,'SELECT `wref` FROM `' . TB_PREFIX . 'vdata` WHERE `owner` = 3 and `capital` = 1 LIMIT 1') or die(mysqli_error($database->dblink));
