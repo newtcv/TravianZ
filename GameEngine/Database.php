@@ -874,17 +874,6 @@ public function getBestOasisCropBonus($x, $y) {
 		return $this->mysqli_fetch_all($result);
 	}
     
-	//TODO: Remove this function to use the more general one
-	// no need to cache this method
-	function getVilWref($x, $y) {
-	    list($x, $y) = $this->escape_input((int) $x, (int) $y);
-
-		$q = "SELECT id FROM " . TB_PREFIX . "wdata where x = $x AND y = $y LIMIT 1";
-		$result = mysqli_query($this->dblink,$q);
-		$dbarray = mysqli_fetch_array($result);
-		return $dbarray['id'];
-	}
-	
 	/**
 	 * Converts from coordinates to village IDs
 	 * 
@@ -893,20 +882,23 @@ public function getBestOasisCropBonus($x, $y) {
 	 */
 	
 	function getVilWrefs($coordinatesArray) {
-	    list($coordinatesArray) = $this->escape_input($coordinatesArray);
-	    
-	    if(!is_array($coordinatesArray[0])) $coordinatesArray = [$coordinatesArray];
-	    
-	    $conditions = [];
-	    foreach($coordinatesArray as $coordinate){
-	        $conditions[] = "(x = ".round($coordinate[0])." AND y = ".round($coordinate[1]).")";
-	    }
-	    
-	    $q = "SELECT id FROM " . TB_PREFIX . "wdata WHERE ".implode(" OR ", $conditions);
-	    $result = mysqli_query($this->dblink, $q);
-	    
-	    while($row = mysqli_fetch_assoc($result)) $wids[] = $row['id'];
-	    return $wids;
+		$wids = [];
+		if (empty($coordinatesArray)) return $wids;
+
+		list($coordinatesArray) = $this->escape_input($coordinatesArray);
+
+		if(!is_array($coordinatesArray[0])) $coordinatesArray = [$coordinatesArray];
+
+		$conditions = [];
+		foreach($coordinatesArray as $coordinate){
+			$conditions[] = "(x = ". (int) round($coordinate[0]) ." AND y = ". (int) round($coordinate[1]) .")";
+		}
+
+		$q = "SELECT id FROM " . TB_PREFIX . "wdata WHERE ".implode(" OR ", $conditions);
+		$result = mysqli_query($this->dblink, $q);
+
+		while($row = mysqli_fetch_assoc($result)) $wids[] = $row['id'];
+		return $wids;
 	}
 
 	function removeMeSit($uid, $uid2) {

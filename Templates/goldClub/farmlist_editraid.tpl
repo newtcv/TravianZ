@@ -25,7 +25,7 @@ if(isset($_POST['action']) == 'editSlot' && isset($_GET['eid']) && !empty($_GET[
         $oasistype = $type;
         $vdata = $database->getVillage($Wref);
     }elseif($_POST['x'] != "" && $_POST['y'] != "" && is_numeric($_POST['x']) && is_numeric($_POST['y'])){
-        $Wref = $database->getVilWref($_POST['x'], $_POST['y']);
+        $Wref = $database->getVilWrefs([$_POST['x'], $_POST['y']])[0] ?? 0;
         $WrefX = $_POST['x'];
         $WrefY = $_POST['y'];
         $type = $database->getVillageType2($Wref);
@@ -52,7 +52,7 @@ if(isset($_POST['action']) == 'editSlot' && isset($_GET['eid']) && !empty($_GET[
 		    $WrefX = $WrefCoor['x'];
 		    $WrefY = $WrefCoor['y'];
 		}else{
-		    $Wref = $database->getVilWref($_POST['x'], $_POST['y']);
+		    $Wref = $database->getVilWrefs([$_POST['x'], $_POST['y']])[0] ?? 0;
 		    $WrefX = $_POST['x'];
 		    $WrefY = $_POST['y'];
 		}

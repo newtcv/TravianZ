@@ -113,7 +113,7 @@ class Units {
         // Search by town name
         // Coordinates and look confirm name people
         if(isset($post['x']) && isset($post['y']) && $post['x'] != "" && $post['y'] != "") {
-            $vid = $database->getVilWref($post['x'], $post['y']);
+            $vid = $database->getVilWrefs([$post['x'], $post['y']])[0] ?? 0;
             unset($post['dname']);
         }
         else if(isset($post['dname']) && !empty($post['dname'])) $vid = $database->getVillageByName(stripslashes($post['dname']));

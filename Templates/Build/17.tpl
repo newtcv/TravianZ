@@ -21,7 +21,7 @@ for ($a = 1; $a <= 4; $a++) {
 }
 $allres = (int) $_POST['r1'] + (int) $_POST['r2'] + (int) $_POST['r3'] + (int) $_POST['r4'];
 if(isset( $_POST['x'] ) && isset( $_POST['y'] ) && $_POST['x'] != "" && $_POST['y'] != "" && is_numeric($_POST['x']) && is_numeric($_POST['y'])){
-	$getwref = $database->getVilWref($_POST['x'],$_POST['y']);
+	$getwref = $database->getVilWrefs([$_POST['x'],$_POST['y']])[0] ?? 0;
 	$checkexist = $database->checkVilExist($getwref);
 }
 else if(!empty($_POST['dname'])){
@@ -74,7 +74,7 @@ if(isset($_POST['ft'])=='check' && (($_POST['send3'] > 1 && $_POST['send3'] <= 3
 		<th><?php echo COORDINATES;?>:</th>
         <?php
 		if($_POST['x'] != "" && $_POST['y'] != "" && is_numeric($_POST['x']) && is_numeric($_POST['y'])){
-          $getwref = $database->getVilWref($_POST['x'],$_POST['y']);
+          $getwref = $database->getVilWrefs([$_POST['x'],$_POST['y']])[0] ?? 0;
 		  $getvilname = $database->getVillageField($getwref, "name");
 		  $getvilowner = $database->getVillageField($getwref, "owner");
 		  $getvilcoor['y'] = $_POST['y'];

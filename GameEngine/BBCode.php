@@ -235,7 +235,7 @@ $input = preg_replace_callback(
         
         $name = "";
         $coordinates = explode("|", $matches[2]);
-        $wRef = $database->getVilWref($coordinates[0], $coordinates[1]);
+        $wRef = $database->getVilWrefs([$coordinates[0], $coordinates[1]])[0] ?? 0;
         $cwref = $generator->getMapCheck($wRef);
         $state = $database->getVillageType($wRef);
         if($state > 0){

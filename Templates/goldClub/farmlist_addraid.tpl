@@ -21,7 +21,7 @@ if(isset($_POST['action']) && $_POST['action'] == 'addSlot' && isset($_POST['lid
         $oasistype = $type;
         $vdata = $database->getVillage($Wref);
     }elseif($_POST['x'] != "" && $_POST['y'] != "" && is_numeric($_POST['x']) && is_numeric($_POST['y']) && $_POST['x'] <= WORLD_MAX && $_POST['y'] <= WORLD_MAX){
-        $Wref = $database->getVilWref($_POST['x'], $_POST['y']);
+        $Wref = $database->getVilWrefs([$_POST['x'], $_POST['y']])[0] ?? 0;
         $WrefX = $_POST['x'];
         $WrefY = $_POST['y'];
         $type = $database->getVillageType2($Wref);
@@ -43,7 +43,7 @@ if(isset($_POST['action']) && $_POST['action'] == 'addSlot' && isset($_POST['lid
 		    $WrefX = $WrefCoor['x'];
 		    $WrefY = $WrefCoor['y'];
 		}else{
-		    $Wref = $database->getVilWref($_POST['x'], $_POST['y']);
+		    $Wref = $database->getVilWrefs([$_POST['x'], $_POST['y']])[0] ?? 0;
 		    $WrefX = $_POST['x'];
 		    $WrefY = $_POST['y'];
 		}
