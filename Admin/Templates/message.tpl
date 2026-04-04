@@ -21,11 +21,11 @@
   </thead>
 	<tr>
 		<td>IGM ID</td>
-		<td><form action="" method="get"><input type="hidden" name="p" value="message"><input type="text" class="fm" name="nid" value="<?php echo $_GET['nid'];?>"> <input type="image" value="submit" src="../img/admin/b/ok1.gif"></form></td>
+		<td><form action="" method="get"><input type="hidden" name="p" value="message"><input type="text" class="fm" name="nid" value="<?php echo htmlspecialchars((string)($_GET['nid'] ?? ''), ENT_QUOTES, 'UTF-8');?>"> <input type="image" value="submit" src="../img/admin/b/ok1.gif"></form></td>
 	</tr>
 	<tr>
 		<td>Report ID</td>
-		<td><form action="" method="get"><input type="hidden" name="p" value="message"><input type="text" class="fm" name="bid" value="<?php echo $_GET['bid'];?>"> <input type="image" value="submit" src="../img/admin/b/ok1.gif"></form></td>
+		<td><form action="" method="get"><input type="hidden" name="p" value="message"><input type="text" class="fm" name="bid" value="<?php echo htmlspecialchars((string)($_GET['bid'] ?? ''), ENT_QUOTES, 'UTF-8');?>"> <input type="image" value="submit" src="../img/admin/b/ok1.gif"></form></td>
 	</tr>
 </table>
 <br>
