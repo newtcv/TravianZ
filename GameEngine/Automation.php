@@ -416,11 +416,9 @@ class Automation {
                 // this will be the level we brought the building to now
                 $level = $indi['level'];
 
-                // TODO: magic numbers into constants (for building types below)
-
                 // update capacity if we updated a warehouse or a granary
-                if (in_array($indi['type'], [10, 11, 38, 39])) {
-                    $fieldDbName = (in_array($indi['type'], [10, 38]) ? 'maxstore' : 'maxcrop');
+                if (in_array($indi['type'], [BTYPE_WAREHOUSE, BTYPE_GRANARY, BTYPE_GREAT_WAREHOUSE, BTYPE_GREAT_GRANARY])) {
+                    $fieldDbName = (in_array($indi['type'], [BTYPE_WAREHOUSE, BTYPE_GREAT_WAREHOUSE]) ? 'maxstore' : 'maxcrop');
                     $max = $villageData[$fieldDbName];
 
                     if($level == 1 && $max == STORAGE_BASE) $max = STORAGE_BASE;

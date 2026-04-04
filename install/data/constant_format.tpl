@@ -192,6 +192,14 @@ define("REG_OPEN",%REG_OPEN%);
 define("PEACE",%PEACE%);
 
 //////////////////////////////////
+//  ****  BUILDING TYPES  ****  //
+//////////////////////////////////
+define("BTYPE_WAREHOUSE", 10);
+define("BTYPE_GRANARY", 11);
+define("BTYPE_GREAT_WAREHOUSE", 38);
+define("BTYPE_GREAT_GRANARY", 39);
+
+//////////////////////////////////
 //    **** LOG SETTINGS  ****   //
 //////////////////////////////////
 // LOG BUILDING/UPGRADING
