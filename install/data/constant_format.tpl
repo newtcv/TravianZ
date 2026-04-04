@@ -357,6 +357,8 @@ define("DOMAIN", "%DOMAIN%");
 define("HOMEPAGE", "%HOMEPAGE%");
 define("SERVER", "%SERVER%");
 
+define("BTYPE_EMBASSY", 18);
+
 $requse = 0;
 
 ###############################  E    N    D   ##################################
