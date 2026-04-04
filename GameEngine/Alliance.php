@@ -129,18 +129,29 @@ class Alliance {
 			global $database, $session;
 			
 			$alliances = $users = [];
-			//TODO: Reduce the code of this part and cache existing diplomacy relationship
+			$diplomacyCache = [];
+
+			$isValidAlliance = function($allianceID) use ($database, $session, &$diplomacyCache) {
+				if ($allianceID <= 0 || $allianceID == $session->alliance) {
+					return false;
+				}
+				if (!isset($diplomacyCache[$allianceID])) {
+					$diplomacyCache[$allianceID] = empty($database->diplomacyExistingRelationships($allianceID));
+				}
+				return $diplomacyCache[$allianceID];
+			};
+
 			//Deduplicate alliances
 			if(!empty($alliancesID)){
 				foreach($alliancesID as $alliance){
-					if(!empty($alliance) && is_numeric($alliance) && $database->aExist($alliance, 'id')  && $alliance != $session->alliance && empty($database->diplomacyExistingRelationships($alliance))){
+					if(!empty($alliance) && is_numeric($alliance) && $database->aExist($alliance, 'id') && $isValidAlliance($alliance)){
 						$alliances[$alliance] = true;
 					}
 				}
 			}	
 			if(!empty($alliancesName)){
 				foreach($alliancesName as $alliance){
-					if(!empty($alliance) && !empty($allianceID = $database->getAllianceID($alliance)) && $allianceID != $session->alliance && empty($database->diplomacyExistingRelationships($allianceID))){
+					if(!empty($alliance) && !empty($allianceID = $database->getAllianceID($alliance)) && $isValidAlliance($allianceID)){
 						$alliances[$allianceID] = true;
 					}
 				}
@@ -149,14 +160,14 @@ class Alliance {
 			//Deduplicate users
 			if(!empty($usersID)){
 				foreach($usersID as $user) {
-					if(!empty($user) && is_numeric($user) && ($userAlly = $database->getUserAllianceID($user)) > 0 && $userAlly != $session->alliance && $database->getUserField($user, 'username', 0) != "[?]" && $user != $session->uid && empty($database->diplomacyExistingRelationships($userAlly))) {
+					if(!empty($user) && is_numeric($user) && ($userAlly = $database->getUserAllianceID($user)) > 0 && $database->getUserField($user, 'username', 0) != "[?]" && $user != $session->uid && $isValidAlliance($userAlly)) {
 						$users[$user] = true;
 					}
 				}
 			}
 			if(!empty($usersName)){
 				foreach($usersName as $user){
-					if(!empty($user) && !empty($userID = $database->getUserField($user, 'id', 1)) && $userID != $session->uid && ($userAlly = $database->getUserAllianceID($userID)) > 0 && $userAlly != $session->alliance && empty($database->diplomacyExistingRelationships($userAlly))) {
+					if(!empty($user) && !empty($userID = $database->getUserField($user, 'id', 1)) && $userID != $session->uid && ($userAlly = $database->getUserAllianceID($userID)) > 0 && $isValidAlliance($userAlly)) {
 						$users[$userID] = true;
 					}
 				}
