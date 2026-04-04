@@ -52,6 +52,11 @@ class adm_DB {
 		$this->connection = $database->return_link();
 	}
 
+	function insertAdminLog($user, $log) {
+		global $database;
+		return $database->insertAdminLog($user, $log);
+	}
+
 	function Login($username,$password){
 	    global $database;
 	    list($username,$password) = $database->escape_input($username,$password);
@@ -89,11 +94,11 @@ class adm_DB {
 	            mysqli_query($this->connection, "UPDATE " . TB_PREFIX . "users SET password = '".password_hash($password, PASSWORD_BCRYPT,['cost' => 12])."'".($bcrypt_update_done ? ', is_bcrypt = 1' : '')." where id = ".(int) $dbarray['id']);
 	        }
 
-	        mysqli_query($this->connection,"Insert into ".TB_PREFIX."admin_log values (0,'X','$username logged in (IP: <b>".$_SERVER['REMOTE_ADDR']."</b>)',".time().")");
+	        $this->insertAdminLog('X', "$username logged in (IP: <b>".$_SERVER['REMOTE_ADDR']."</b>)");
 	        return true;
 	    }
 	    else {
-	        mysqli_query($this->connection,"Insert into ".TB_PREFIX."admin_log values (0,'X','<font color=\'red\'><b>IP: ".$_SERVER['REMOTE_ADDR']." tried to log in with username <u> $username</u> but access was denied!</font></b>',".time().")");
+	        $this->insertAdminLog('X', "<font color='red'><b>IP: ".$_SERVER['REMOTE_ADDR']." tried to log in with username <u> $username</u> but access was denied!</font></b>");
 	        return false;
 	    }
 	}
@@ -177,7 +182,7 @@ class adm_DB {
 	$status = $database->getVillageState($wid);
 	$status = 0;
 	if($status == 0){
-	    mysqli_query($this->connection,"Insert into ".TB_PREFIX."admin_log values (0,".(int) $_SESSION['id'].",'Added new village <b><a href=\'admin.php?p=village&did=$wid\'>$wid</a></b> to user <b><a href=\'admin.php?p=player&uid=$uid\'>$uid</a></b>',".time().")");
+	  $this->insertAdminLog((int) $_SESSION['id'], "Added new village <b><a href='admin.php?p=village&did=$wid'>$wid</a></b> to user <b><a href='admin.php?p=player&uid=$uid'>$uid</a></b>");
 	  $database->setFieldTaken($wid);
 	  $username = $database->getUserArray($uid,1);
 	  $username = $username['username'];
@@ -223,7 +228,7 @@ class adm_DB {
 			  mysqli_query($this->connection,$q);
 			}
 		  }
-		  mysqli_query($this->connection,"Insert into ".TB_PREFIX."admin_log values (0,".(int) $_SESSION['id'].",'Punished user: <a href=\'admin.php?p=player&uid=".(int) $post['uid']."\'>".(int) $post['uid']."</a> with ".$logPunishment."',".time().")");
+		  $this->insertAdminLog((int) $_SESSION['id'], "Punished user: <a href='admin.php?p=player&uid=".(int) $post['uid']."'>".(int) $post['uid']."</a> with ".$logPunishment);
   }
 
   function PunishBuilding($vid,$proc,$pop){
@@ -264,7 +269,7 @@ class adm_DB {
 		  mysqli_query($this->connection,$q);
 
 		  $name = $database->getUserField($uid,"username",0);
-		  mysqli_query($this->connection,"Insert into ".TB_PREFIX."admin_log values (0,$ID,'Deleted user <a>$name</a>',".time().")");
+		  $this->insertAdminLog($ID, "Deleted user <a>$name</a>");
 
 		  $q = "DELETE FROM ".TB_PREFIX."users WHERE `id` = ".(int) $uid;
 		  mysqli_query($this->connection,$q);
@@ -283,6 +288,7 @@ class adm_DB {
 	}
 
   function CheckPass($password,$uid){
+    global $database;
     $q = "SELECT id,password, is_bcrypt FROM ".TB_PREFIX."users where id = ".(int) $uid." and access = ".ADMIN;
 	$result = mysqli_query($this->connection, $q);
 
@@ -299,7 +305,7 @@ class adm_DB {
 	$dbarray = mysqli_fetch_array($result);
 		   
 		   if ( !$dbarray ) {
-		    mysqli_query($this->connection,"Insert into ".TB_PREFIX."admin_log values (0,'X','<font color=\'red\'><b>IP: ".$_SERVER['REMOTE_ADDR']." tried to log in with username <u> $username</u> but access was denied!</font></b>',".time().")");
+		    $this->insertAdminLog('X', "<font color='red'><b>IP: ".$_SERVER['REMOTE_ADDR']." tried to log in with username <u> $username</u> but access was denied!</font></b>");
 	    	return false;
 	    }
 
@@ -338,7 +344,7 @@ class adm_DB {
 
 	    $result = mysqli_fetch_array(mysqli_query($this->connection, $q), MYSQLI_ASSOC);
 		if($result['Total'] > 0){
-		    mysqli_query($this->connection,"Insert into ".TB_PREFIX."admin_log values (0,".(int) $_SESSION['id'].",'Deleted village <b>$wref</b>',".time().")");
+		    $this->insertAdminLog((int) $_SESSION['id'], "Deleted village <b>$wref</b>");
 
 			$database->clearExpansionSlot($wref);
 
@@ -430,7 +436,7 @@ class adm_DB {
 	 global $database;
 	 $name = addslashes($database->getUserField($uid,"username",0));
 	 $uid = (int) $uid;
-	mysqli_query($this->connection,"Insert into ".TB_PREFIX."admin_log values (0,".(int) $_SESSION['id'].",'Unbanned user <a href=\'admin.php?p=player&uid=$uid\'>$name</a>',".time().")");
+	$this->insertAdminLog((int) $_SESSION['id'], "Unbanned user <a href='admin.php?p=player&uid=$uid'>$name</a>");
 	$q = "UPDATE ".TB_PREFIX."users SET `access` = '".USER."' WHERE `id` = $uid;";
 	mysqli_query($this->connection, $q);
 	$q = "UPDATE ".TB_PREFIX."banlist SET `active` = '0' WHERE `id` = $id;";
@@ -442,7 +448,7 @@ class adm_DB {
 	$name = addslashes($database->getUserField($uid,"username",0));
 	list($end,$reason) = $database->escape_input($end,$reason);
 	$uid = (int) $uid;
-	mysqli_query($this->connection,"Insert into ".TB_PREFIX."admin_log values (0,".(int) $_SESSION['id'].",'Banned user <a href=\'admin.php?p=player&uid=$uid\'>$name</a>',".time().")");
+	$this->insertAdminLog((int) $_SESSION['id'], "Banned user <a href='admin.php?p=player&uid=$uid'>$name</a>");
 	$q = "UPDATE ".TB_PREFIX."users SET `access` = '0' WHERE `id` = $uid";
 	mysqli_query($this->connection, $q);
 	$time = time();

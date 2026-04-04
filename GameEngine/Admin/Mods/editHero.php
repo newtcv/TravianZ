@@ -35,7 +35,7 @@ if(isset($_POST['id']) && isset($_POST['hid'])) {
 		attack=".(int) $_POST['hatk'].", defence=".(int) $_POST['hdef'].", attackbonus=".(int) $_POST['hob'].", defencebonus=".(int) $_POST['hdb'].", regeneration=".(int) $_POST['hrege']." WHERE heroid = ".$hid." AND uid = ".$id;
 $return=$database->query($q);
 if($return) {
-    $database->query("Insert into ".TB_PREFIX."admin_log values (0,".(int) $_SESSION['id'].",'Changed hero info',".time().")");
+    $database->insertAdminLog((int) $_SESSION['id'], "Changed hero info");
 	$status="&cs=1";
 }	
 }

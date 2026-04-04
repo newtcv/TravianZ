@@ -140,7 +140,7 @@ $fh = fopen($myFile, 'w') or die("<br/><br/><br/>Can't open file: GameEngine\con
 		fwrite($fh, $text);
 		fclose($fh);
 
-$database->query("Insert into ".TB_PREFIX."admin_log values (0,".$id.",'Changed New Mechanics and Functions Settings',".time().")");
+$database->insertAdminLog($id, "Changed New Mechanics and Functions Settings");
 
 header("Location: ../../../Admin/admin.php?p=config");
 

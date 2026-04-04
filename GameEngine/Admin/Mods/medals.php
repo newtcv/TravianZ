@@ -25,6 +25,7 @@ for ($i = 0; $i < 5; $i++) {
 
 include_once($autoprefix."GameEngine/Database.php");
 
+$medalID = 0;
 if(isset($_POST['medalid']) && !empty($_POST['medalid']) && is_numeric($_POST['medalid'])){
     $medalID = (int) $_POST['medalid'];
     mysqli_query($database->dblink, "UPDATE ".TB_PREFIX."medal set del = 1 WHERE id = ".$medalID."");
@@ -35,9 +36,10 @@ elseif(isset($_POST['userid']) && !empty($_POST['userid']) && is_numeric($_POST[
 }
 
 $admidID = (int) $_SESSION['id'];
-$name = $database->getUserField($adminID, "name", 0);
-//TODO: Make a dedicated method for logging
-mysqli_query($database->dblink, "INSERT INTO ".TB_PREFIX."admin_log values (0, $admid, 'Deleted medal id [#".$medalid."] from the user <a href=\'admin.php?p=player&uid=$uid\'>$name</a> ',".time().")");
+$uid = isset($_POST['uid']) ? (int) $_POST['uid'] : 0;
+$name = $database->getUserField($uid, "name", 0);
 
-header("Location: ../../../Admin/admin.php?p=player&uid=".$_POST['uid']."");
+$database->insertAdminLog($admidID, "Deleted medal id [#".$medalID."] from the user <a href='admin.php?p=player&uid=$uid'>$name</a> ");
+
+header("Location: ../../../Admin/admin.php?p=player&uid=".$uid."");
 ?>

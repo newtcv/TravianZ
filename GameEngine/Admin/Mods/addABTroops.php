@@ -24,7 +24,7 @@ for($i=1; $i<9; $i++) {
 
 $q = "UPDATE ".TB_PREFIX."abdata SET ".$atech.$btech." WHERE vref = $id";
 $database->query($q);
-$database->query("Insert into ".TB_PREFIX."admin_log values (0,".(int) $_SESSION['id'].",'Changed troop upgrade levels in village <a href=\'admin.php?p=village&did=$id\'>$id</a> ',".time().")");
+$database->insertAdminLog((int) $_SESSION['id'], "Changed troop upgrade levels in village <a href='admin.php?p=village&did=$id'>$id</a> ");
 
 header("Location: ../../../Admin/admin.php?p=village&did=".$id."&ab");
 

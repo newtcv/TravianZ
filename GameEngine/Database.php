@@ -2351,6 +2351,13 @@ public function getBestOasisCropBonus($x, $y) {
         self::$fieldLevelsCache = [];
     }
 
+	function insertAdminLog($user, $log) {
+		list($user, $log) = $this->escape_input($user, $log);
+		$time = time();
+		$q = "INSERT INTO " . TB_PREFIX . "admin_log (user, log, time) VALUES ('$user', '$log', $time)";
+		return mysqli_query($this->dblink, $q);
+	}
+
 	function getAdminLog() {
 		$q = "SELECT id,user,log,time from " . TB_PREFIX . "admin_log where id != 0 ORDER BY id DESC";
 		$result = mysqli_query($this->dblink,$q);
