@@ -155,6 +155,9 @@ class Automation {
         $array = [];
         $array = $database->getProfileVillages(0, 6);
         if(!empty($array)) {
+            $loyaltyCases = [];
+            $wrefs = [];
+            $time = time();
             foreach($array as $loyalty) {
                 if (($t25_level = $this->getTypeLevel(25, $loyalty['wref'])) >= 1) {
                     $value = $t25_level;
@@ -164,10 +167,16 @@ class Automation {
                 else $value = 0;
                 
                 if($value > 0){
-                    $newloyalty = min(100, $loyalty['loyalty'] + $value * (time() - $loyalty['lastupdate2']) / 3600);
-                    $q = "UPDATE ".TB_PREFIX."vdata SET loyalty = $newloyalty, lastupdate2=".time()." WHERE wref = '".$loyalty['wref']."'";
-                    $database->query($q);
+                    $newloyalty = min(100, $loyalty['loyalty'] + $value * ($time - $loyalty['lastupdate2']) / 3600);
+                    $loyaltyCases[] = "WHEN wref = '" . $loyalty['wref'] . "' THEN " . (float)$newloyalty;
+                    $wrefs[] = "'" . $loyalty['wref'] . "'";
                 }            
+            }
+            if (!empty($loyaltyCases)) {
+                $caseSql = implode(' ', $loyaltyCases);
+                $wrefsSql = implode(',', $wrefs);
+                $q = "UPDATE ".TB_PREFIX."vdata SET loyalty = CASE $caseSql END, lastupdate2=$time WHERE wref IN ($wrefsSql)";
+                $database->query($q);
             }
         }
         
@@ -175,14 +184,23 @@ class Automation {
         $q = "SELECT conqured, loyalty, lastupdated, wref FROM ".TB_PREFIX."odata WHERE loyalty < 100";
         $array = $database->query_return($q);
         if(!empty($array)) {
+            $loyaltyCases = [];
+            $wrefs = [];
+            $time = time();
             foreach($array as $loyalty) {
                 $value = $this->getTypeLevel(37, $loyalty['conqured']);   
                 
                 if($value > 0){
-                    $newloyalty = min(100, $loyalty['loyalty'] + $value * (time() - $loyalty['lastupdated']) / 3600);
-                    $q = "UPDATE ".TB_PREFIX."odata SET loyalty = $newloyalty, lastupdated=".time()." WHERE wref = '".$loyalty['wref']."'";
-                    $database->query($q);
+                    $newloyalty = min(100, $loyalty['loyalty'] + $value * ($time - $loyalty['lastupdated']) / 3600);
+                    $loyaltyCases[] = "WHEN wref = '" . $loyalty['wref'] . "' THEN " . (float)$newloyalty;
+                    $wrefs[] = "'" . $loyalty['wref'] . "'";
                 }              
+            }
+            if (!empty($loyaltyCases)) {
+                $caseSql = implode(' ', $loyaltyCases);
+                $wrefsSql = implode(',', $wrefs);
+                $q = "UPDATE ".TB_PREFIX."odata SET loyalty = CASE $caseSql END, lastupdated=$time WHERE wref IN ($wrefsSql)";
+                $database->query($q);
             }
         }
     }
