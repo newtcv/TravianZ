@@ -445,14 +445,18 @@ class Automation {
                     mysqli_query($database->dblink,"TRUNCATE ".TB_PREFIX."bdata");
                 }
 
-                // TODO: find out what exactly these conditions are for
-                // no special military conditioning for Teutons and Gauls
-                if ($database->getUserField($villageOwner, "tribe", 0) != 1) $loopconUpdates[$indi['wid']] = '';                 
-                else
-                {
-                    // special condition for Roman military buildings
-                    if ($indi['field'] > 18) $loopconUpdates[$indi['wid']] = ' AND field > 18';                    
-                    else $loopconUpdates[$indi['wid']] = ' AND field < 19';                                      
+                // Romans (tribe == 1) can build a resource field (field 1-18) and a village building (field 19-40) simultaneously.
+                // Other tribes (Teutons and Gauls) share a single queue for both.
+                if ($database->getUserField($villageOwner, "tribe", 0) != 1) {
+                    $loopconUpdates[$indi['wid']] = '';
+                } else {
+                    // Roman: If the completed building was a village building, update the next village building in the queue
+                    if ($indi['field'] > 18) {
+                        $loopconUpdates[$indi['wid']] = ' AND field > 18';
+                    } else {
+                        // Roman: If the completed building was a resource field, update the next resource field in the queue
+                        $loopconUpdates[$indi['wid']] = ' AND field < 19';
+                    }
                 }
 
                 // Update ww last finish upgrade
