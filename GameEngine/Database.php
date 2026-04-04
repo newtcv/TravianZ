@@ -7379,7 +7379,7 @@ References: User ID/Message ID, Mode
     }
 
     // Units at home
-    $q = "SELECT (u10+u20+u30) as R1, (u9+u19+u29) as R2
+    $q = "SELECT (u10+u20+u30+u40+u50) as R1, (u9+u19+u29+u39+u49) as R2
           FROM " . TB_PREFIX . "units
           WHERE vref = " . (int)$village->wid;
     $result = mysqli_query($this->dblink,$q);
@@ -7407,14 +7407,14 @@ References: User ID/Message ID, Mode
     }
 
     // FIX: Count ALL reinforcements properly (SUM over ALL rows)
-    $q = "SELECT COALESCE(SUM(u10+u20+u30),0) AS s
+    $q = "SELECT COALESCE(SUM(u10+u20+u30+u40+u50),0) AS s
           FROM " . TB_PREFIX . "enforcement
           WHERE `from` = " . (int)$village->wid;
     $result = mysqli_query($this->dblink,$q);
     $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
     $settlers += (int)$row['s'];
 
-    $q = "SELECT COALESCE(SUM(u9+u19+u29),0) AS c
+    $q = "SELECT COALESCE(SUM(u9+u19+u29+u39+u49),0) AS c
           FROM " . TB_PREFIX . "enforcement
           WHERE `from` = " . (int)$village->wid;
     $result = mysqli_query($this->dblink,$q);
