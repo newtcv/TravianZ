@@ -93,6 +93,8 @@ $pattern[85] = "/\*tongue\*/";
 $pattern[86] = "/\*veryangry\*/";
 $pattern[87] = "/\*veryhappy\*/";
 $pattern[88] = "/\;\)/";
+$pattern[89] = "/\*u([0-9]+)(left|right)\*/i";
+$pattern[90] = "/\*u([0-9]+)\*/i";
 
 $replace = [];
 $replace[0] = "<b>$1</b>";
@@ -188,6 +190,8 @@ $replace[85] = "<img class='smiley tongue' src='img/x.gif' alt='*tongue*' title=
 $replace[86] = "<img class='smiley veryangry' src='img/x.gif' alt='*veryangry*' title='*veryangry*'>";
 $replace[87] = "<img class='smiley veryhappy' src='img/x.gif' alt='*veryhappy*' title='*veryhappy*'>";
 $replace[88] = "<img class='smiley wink' src='img/x.gif' alt=';)' title=';)'>";
+$replace[89] = "<img src='img/u2/u$1.gif' style='float:$2;' alt='unit$1' />";
+$replace[90] = "<img src='img/u2/u$1.gif' alt='unit$1' />";
 
 // replace alliance placeholders
 $input = preg_replace_callback(

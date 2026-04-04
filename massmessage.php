@@ -51,6 +51,7 @@ if (isset($_GET['send']) && isset($_GET['from']))
 	$_SESSION['m_message'] = preg_replace("/\[url\]([a-z0-9\_\.\:\/\-]*)\[\/url\]/i", "<a href='$1'>$1</a>",  $_SESSION['m_message']);
 	$_SESSION['m_message'] = preg_replace("/\[url\=([a-z0-9\_\.\:\/\-]*)\]([a-z0-9\_\.\:\/\-]*)\[\/url\]/i", "<a href='$1'>$2</a>",  $_SESSION['m_message']);
 	$_SESSION['m_message'] = preg_replace("/\*u([0-9]*)(left|right)\*/i", "<img src='img/u2/u$1.gif' style='float:$2;' alt='unit$1' />",  $_SESSION['m_message']);
+	$_SESSION['m_message'] = preg_replace("/\*u([0-9]*)\*/i", "<img src='img/u2/u$1.gif' alt='unit$1' />",  $_SESSION['m_message']);
 	$_SESSION['m_message'] = "[message]".$_SESSION['m_message']."[/message]";
 
 	$_SESSION['m_color'] = $database->escape($_SESSION['m_color']);
@@ -201,39 +202,39 @@ if (isset($_GET['send']) && isset($_GET['from']))
 			<?php
 			// TODO: these never worked... let's bring them back once we have BBCode entity parsing restored and working again
 			//       note: they will need real images because classes like "uu1", "uu2"... don't exist in the CSS
-			if (0 == -1 && @!$NextStep && @!$NextStep2 && @!$done){
+			if (@!$NextStep && @!$NextStep2 && @!$done){
 
 			    echo MASS_UNITS; ?>
 <a href="javascript:toggleDisplay('message_smilies')"><?php echo MASS_SHOWHIDE; ?></a>
 
 <div id="message_smilies" style="background:none repeat scroll 0 0 #EFEFEF;border:1px solid #71D000;left:20px;margin-top:5px;max-width:660px;padding:5px;position:relative;display: none;">
 <?php echo MASS_READ; ?>
-<a href="#" onclick="smilie('*u1*')"><img src="img/x.gif" class="uu1" /></a>
-<a href="#" onclick="smilie('*u2*')"><img src="img/x.gif" class="uu2" /></a>
-<a href="#" onclick="smilie('*u3*')"><img src="img/x.gif" class="uu3" /></a>
-<a href="#" onclick="smilie('*u4*')"><img src="img/x.gif" class="uu4" /></a>
-<a href="#" onclick="smilie('*u5*')"><img src="img/x.gif" class="uu5" /></a>
-<a href="#" onclick="smilie('*u6*')"><img src="img/x.gif" class="uu6" /></a>
-<a href="#" onclick="smilie('*u7*')"><img src="img/x.gif" class="uu7" /></a>
-<a href="#" onclick="smilie('*u8*')"><img src="img/x.gif" class="uu8" /></a>
-<a href="#" onclick="smilie('*u9*')"><img src="img/x.gif" class="uu9" /></a>
-<a href="#" onclick="smilie('*u10*')"><img src="img/x.gif" class="uu10" /></a>
-<a href="#" onclick="smilie('*u11*')"><img src="img/x.gif" class="uu11" /></a>
-<a href="#" onclick="smilie('*u12*')"><img src="img/x.gif" class="uu12" /></a><br />
-<a href="#" onclick="smilie('*u13*')"><img src="img/x.gif" class="uu13" /></a>
-<a href="#" onclick="smilie('*u14*')"><img src="img/x.gif" class="uu14" /></a>
-<a href="#" onclick="smilie('*u15*')"><img src="img/x.gif" class="uu15" /></a>
-<a href="#" onclick="smilie('*u16*')"><img src="img/x.gif" class="uu16" /></a>
-<a href="#" onclick="smilie('*u17*')"><img src="img/x.gif" class="uu17" /></a>
-<a href="#" onclick="smilie('*u18*')"><img src="img/x.gif" class="uu18" /></a>
-<a href="#" onclick="smilie('*u19*')"><img src="img/x.gif" class="uu19" /></a>
-<a href="#" onclick="smilie('*u21*')"><img src="img/x.gif" class="uu21" /></a>
-<a href="#" onclick="smilie('*u22*')"><img src="img/x.gif" class="uu22" /></a>
-<a href="#" onclick="smilie('*u23*')"><img src="img/x.gif" class="uu23" /></a>
-<a href="#" onclick="smilie('*u24*')"><img src="img/x.gif" class="uu24" /></a><br />
-<a href="#" onclick="smilie('*u25*')"><img src="img/x.gif" class="uu25" /></a>
-<a href="#" onclick="smilie('*u26*')"><img src="img/x.gif" class="uu26" /></a>
-<a href="#" onclick="smilie('*u29*')"><img src="img/x.gif" class="uu29" /></a>
+<a href="#" onclick="smilie('*u1*')"><img src="img/u2/u1.gif" alt="unit1" /></a>
+<a href="#" onclick="smilie('*u2*')"><img src="img/u2/u2.gif" alt="unit2" /></a>
+<a href="#" onclick="smilie('*u3*')"><img src="img/u2/u3.gif" alt="unit3" /></a>
+<a href="#" onclick="smilie('*u4*')"><img src="img/u2/u4.gif" alt="unit4" /></a>
+<a href="#" onclick="smilie('*u5*')"><img src="img/u2/u5.gif" alt="unit5" /></a>
+<a href="#" onclick="smilie('*u6*')"><img src="img/u2/u6.gif" alt="unit6" /></a>
+<a href="#" onclick="smilie('*u7*')"><img src="img/u2/u7.gif" alt="unit7" /></a>
+<a href="#" onclick="smilie('*u8*')"><img src="img/u2/u8.gif" alt="unit8" /></a>
+<a href="#" onclick="smilie('*u9*')"><img src="img/u2/u9.gif" alt="unit9" /></a>
+<a href="#" onclick="smilie('*u10*')"><img src="img/u2/u10.gif" alt="unit10" /></a>
+<a href="#" onclick="smilie('*u11*')"><img src="img/u2/u11.gif" alt="unit11" /></a>
+<a href="#" onclick="smilie('*u12*')"><img src="img/u2/u12.gif" alt="unit12" /></a><br />
+<a href="#" onclick="smilie('*u13*')"><img src="img/u2/u13.gif" alt="unit13" /></a>
+<a href="#" onclick="smilie('*u14*')"><img src="img/u2/u14.gif" alt="unit14" /></a>
+<a href="#" onclick="smilie('*u15*')"><img src="img/u2/u15.gif" alt="unit15" /></a>
+<a href="#" onclick="smilie('*u16*')"><img src="img/u2/u16.gif" alt="unit16" /></a>
+<a href="#" onclick="smilie('*u17*')"><img src="img/u2/u17.gif" alt="unit17" /></a>
+<a href="#" onclick="smilie('*u18*')"><img src="img/u2/u18.gif" alt="unit18" /></a>
+<a href="#" onclick="smilie('*u19*')"><img src="img/u2/u19.gif" alt="unit19" /></a>
+<a href="#" onclick="smilie('*u21*')"><img src="img/u2/u21.gif" alt="unit21" /></a>
+<a href="#" onclick="smilie('*u22*')"><img src="img/u2/u22.gif" alt="unit22" /></a>
+<a href="#" onclick="smilie('*u23*')"><img src="img/u2/u23.gif" alt="unit23" /></a>
+<a href="#" onclick="smilie('*u24*')"><img src="img/u2/u24.gif" alt="unit24" /></a><br />
+<a href="#" onclick="smilie('*u25*')"><img src="img/u2/u25.gif" alt="unit25" /></a>
+<a href="#" onclick="smilie('*u26*')"><img src="img/u2/u26.gif" alt="unit26" /></a>
+<a href="#" onclick="smilie('*u29*')"><img src="img/u2/u29.gif" alt="unit29" /></a>
 </div>
 <?php } ?>
 
