@@ -93,6 +93,8 @@ define("DEMOLISH_LEVEL_REQ","%DEMOLISH%");
 define("STORAGE_MULTIPLIER","%STORAGE_MULTIPLIER%");
 define("STORAGE_BASE",800*STORAGE_MULTIPLIER);
 
+define("BTYPE_EMBASSY", 18);
+
 // ***** Quest
 // Ingame quest enabled/disabled.
 define("QUEST",%QUEST%);
