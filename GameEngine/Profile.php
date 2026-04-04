@@ -49,7 +49,7 @@ class Profile {
 		}
 	}
 
-	private function updateProfile($post) {
+	protected function updateProfile($post) {
 		global $database, $session;
 		
 		$birthday = $post['jahr'].'-'.$post['monat'].'-'.$post['tag'];
@@ -64,7 +64,7 @@ class Profile {
 		exit;
 	}
 
-	private function gpack($post) {
+	protected function gpack($post) {
 		global $database, $session;
 		
 		$database->gpack($database->RemoveXSS($session->uid),$database->RemoveXSS($post['custom_url']));
@@ -78,7 +78,7 @@ class Profile {
 	 * @param array $post The $_POST array
 	 */
 
-	private function setvactionmode($post){
+	protected function setvactionmode($post){
 	    global $database, $session, $form;
 
 	    if(isset($post['vac']) && $post['vac'] && isset($post['vac_days']) && $post['vac_days'] >= 2 && $post['vac_days'] <= 14){        
@@ -103,7 +103,7 @@ class Profile {
 	 * @param array $post The $_POST array
 	 */
 
-	private function updateAccount($post) {
+	protected function updateAccount($post) {
 		global $database, $session, $form;
 
 		if(!empty($post['pw1']) && !empty($post['pw2']) && !empty($post['pw3'])){
@@ -152,7 +152,7 @@ class Profile {
 		exit;
 	}
 
-	private function removeSitter($get) {
+	protected function removeSitter($get) {
 		global $database,$session;
 
 		if($get['a'] == $session->checker) {
@@ -166,7 +166,7 @@ class Profile {
 		exit;
 	}
 
-	private function cancelDeleting($get) {
+	protected function cancelDeleting($get) {
 		global $database, $session;
 		
 		$database->setDeleting($session->uid,1);
@@ -174,7 +174,7 @@ class Profile {
 		exit;
 	}
 
-	private function removeMeSit($get) {
+	protected function removeMeSit($get) {
 		global $database, $session;
 
 		if($get['a'] == $session->checker) {
