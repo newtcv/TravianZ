@@ -4544,33 +4544,49 @@ class Automation {
 
             //Aanvallers v/d Week
             $result = mysqli_query($database->dblink,"SELECT id, ap FROM ".TB_PREFIX."alidata ORDER BY ap DESC, id DESC Limit 10");
-            $i=0;     while($row = mysqli_fetch_array($result)){
+            $i=0; $values = [];
+            while($row = mysqli_fetch_array($result)){
                 $i++;    $img="a2_".($i)."";
-                $quer="insert into ".TB_PREFIX."allimedal(allyid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '1', ".($i).", '".$allyweek."', '".$row['ap']."', '".$img."')";
+                $values[] = "(".(int) $row['id'].", '1', ".($i).", '".$allyweek."', '".$row['ap']."', '".$img."')";
+            }
+            if (!empty($values)) {
+                $quer="insert into ".TB_PREFIX."allimedal(allyid, categorie, plaats, week, points, img) values " . implode(',', $values);
                 $resul=mysqli_query($database->dblink,$quer);
             }
 
             //Verdediger v/d Week
             $result = mysqli_query($database->dblink,"SELECT id, dp FROM ".TB_PREFIX."alidata ORDER BY dp DESC Limit 10");
-            $i=0;     while($row = mysqli_fetch_array($result)){
+            $i=0; $values = [];
+            while($row = mysqli_fetch_array($result)){
                 $i++;    $img="a3_".($i)."";
-                $quer="insert into ".TB_PREFIX."allimedal(allyid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '2', ".($i).", '".$allyweek."', '".$row['dp']."', '".$img."')";
+                $values[] = "(".(int) $row['id'].", '2', ".($i).", '".$allyweek."', '".$row['dp']."', '".$img."')";
+            }
+            if (!empty($values)) {
+                $quer="insert into ".TB_PREFIX."allimedal(allyid, categorie, plaats, week, points, img) values " . implode(',', $values);
                 $resul=mysqli_query($database->dblink,$quer);
             }
 
             //Overvallers v/d Week
             $result = mysqli_query($database->dblink,"SELECT id, RR FROM ".TB_PREFIX."alidata ORDER BY RR DESC, id DESC Limit 10");
-            $i=0;     while($row = mysqli_fetch_array($result)){
+            $i=0; $values = [];
+            while($row = mysqli_fetch_array($result)){
                 $i++;    $img="a4_".($i)."";
-                $quer="insert into ".TB_PREFIX."allimedal(allyid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '4', ".($i).", '".$allyweek."', '".$row['RR']."', '".$img."')";
+                $values[] = "(".(int) $row['id'].", '4', ".($i).", '".$allyweek."', '".$row['RR']."', '".$img."')";
+            }
+            if (!empty($values)) {
+                $quer="insert into ".TB_PREFIX."allimedal(allyid, categorie, plaats, week, points, img) values " . implode(',', $values);
                 $resul=mysqli_query($database->dblink,$quer);
             }
 
             //Rank climbers of the week
             $result = mysqli_query($database->dblink,"SELECT id, clp FROM ".TB_PREFIX."alidata ORDER BY clp DESC Limit 10");
-            $i=0;     while($row = mysqli_fetch_array($result)){
+            $i=0; $values = [];
+            while($row = mysqli_fetch_array($result)){
                 $i++;    $img="a1_".($i)."";
-                $quer="insert into ".TB_PREFIX."allimedal(allyid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '3', ".($i).", '".$allyweek."', '".$row['clp']."', '".$img."')";
+                $values[] = "(".(int) $row['id'].", '3', ".($i).", '".$allyweek."', '".$row['clp']."', '".$img."')";
+            }
+            if (!empty($values)) {
+                $quer="insert into ".TB_PREFIX."allimedal(allyid, categorie, plaats, week, points, img) values " . implode(',', $values);
                 $resul=mysqli_query($database->dblink,$quer);
             }
 
