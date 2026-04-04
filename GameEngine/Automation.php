@@ -4132,480 +4132,317 @@ class Automation {
                 $allyweek='1';
             }
 
+            // Fetch Top 10 users for all categories once
+            $top10Users = [];
+            $categories = [
+                1 => "ap DESC, id DESC",  // Attackers
+                2 => "dp DESC, id DESC",  // Defenders
+                3 => "Rc DESC, id DESC",  // Climbers
+                10 => "clp DESC",         // Rank Climbers
+                4 => "RR DESC, id DESC"   // Robbers
+            ];
 
-            //Attackers of the week
-            $result = mysqli_query($database->dblink,"SELECT id, ap FROM ".TB_PREFIX."users WHERE id > 5 AND access < 8 ORDER BY ap DESC, id DESC Limit 10");
-            $i=0;
-            while($row = mysqli_fetch_array($result)){
-                $i++;
-                $img="t2_".($i)."";
-                $quer="insert into ".TB_PREFIX."medal (userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", 1, ".($i).", ".(int) $week.", '".$row['ap']."', '".$img."')";
-                $resul=mysqli_query($database->dblink,$quer);
+            $allTopUserIds = [];
+            foreach($categories as $catId => $order) {
+                $query = "SELECT id, ".( ($catId == 10) ? 'clp' : (($catId == 4) ? 'RR' : (($catId == 3) ? 'Rc' : (($catId == 2) ? 'dp' : 'ap'))) )." as points FROM ".TB_PREFIX."users WHERE id > 5 AND access < 8 ORDER BY $order Limit 10";
+                $res = mysqli_query($database->dblink, $query);
+                $top10Users[$catId] = [];
+                while($row = mysqli_fetch_array($res, MYSQLI_ASSOC)) {
+                    $top10Users[$catId][] = $row;
+                    $allTopUserIds[] = (int)$row['id'];
+                }
             }
+            $allTopUserIds = array_unique($allTopUserIds);
 
-            //Defender of the week
-            $result = mysqli_query($database->dblink,"SELECT id, dp FROM ".TB_PREFIX."users WHERE id > 5 AND access < 8 ORDER BY dp DESC, id DESC Limit 10");
-            $i=0;
-            while($row = mysqli_fetch_array($result)){
-                $i++;
-                $img="t3_".($i)."";
-                $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '2', ".($i).", '".(int) $week."', '".$row['dp']."', '".$img."')";
-                $resul=mysqli_query($database->dblink,$quer);
-            }
+            // Bulk fetch medal counts for all users in any Top 10
+            $medalCounts = [];
+            if (!empty($allTopUserIds)) {
+                $query = "SELECT userid, categorie, plaats, COUNT(*) as total FROM ".TB_PREFIX."medal WHERE userid IN (".implode(',', $allTopUserIds).") GROUP BY userid, categorie, (plaats <= 3), (plaats <= 10)";
+                // Note: The above GROUP BY is a bit complex for exact matches needed (plaats <= 3 vs <= 10).
+                // Let's just fetch relevant raw medals for these users and process in PHP to keep logic simple and N=1 fixed.
+                $query = "SELECT userid, categorie, plaats FROM ".TB_PREFIX."medal WHERE userid IN (".implode(',', $allTopUserIds).")";
+                $res = mysqli_query($database->dblink, $query);
+                while($row = mysqli_fetch_array($res, MYSQLI_ASSOC)) {
+                    $uid = $row['userid'];
+                    $cat = $row['categorie'];
+                    $pts = $row['plaats'];
+                    if (!isset($medalCounts[$uid])) $medalCounts[$uid] = [];
+                    if (!isset($medalCounts[$uid][$cat])) $medalCounts[$uid][$cat] = ['all' => 0, 'top3' => 0, 'top10' => 0];
 
-            //Climbers of the week
-            $result = mysqli_query($database->dblink,"SELECT id, Rc FROM ".TB_PREFIX."users WHERE id > 5 AND access < 8 ORDER BY Rc DESC, id DESC Limit 10");
-            $i=0;
-            while($row = mysqli_fetch_array($result)){
-                $i++;
-                $img="t1_".($i)."";
-                $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '3', ".($i).", '".(int) $week."', '".$row['Rc']."', '".$img."')";
-                $resul=mysqli_query($database->dblink,$quer);
-            }
-
-            //Rank climbers of the week
-            $result = mysqli_query($database->dblink,"SELECT id, clp FROM ".TB_PREFIX."users WHERE id > 5 AND access < 8 ORDER BY clp DESC Limit 10");
-            $i=0;
-            while($row = mysqli_fetch_array($result)){
-                $i++;
-                $img="t6_".($i)."";
-                $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '10', ".($i).", '".(int) $week."', '".$row['clp']."', '".$img."')";
-                $resul=mysqli_query($database->dblink,$quer);
-            }
-
-            //Robbers of the week
-            $result = mysqli_query($database->dblink,"SELECT id, RR FROM ".TB_PREFIX."users WHERE id > 5 AND access < 8 ORDER BY RR DESC, id DESC Limit 10");
-            $i=0;
-            while($row = mysqli_fetch_array($result)){
-                $i++;
-                $img="t4_".($i)."";
-                $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '4', ".($i).", '".(int) $week."', '".$row['RR']."', '".$img."')";
-                $resul=mysqli_query($database->dblink,$quer);
-            }
-
-            //Part of the bonus for top 10 attack + defense out
-            //Top10 attackers
-            $result = mysqli_query($database->dblink,"SELECT id FROM ".TB_PREFIX."users WHERE id > 5 AND access < 8 ORDER BY ap DESC, id DESC Limit 10");
-            while($row = mysqli_fetch_array($result)){
-
-                //Top 10 defenders
-                $result2 = mysqli_query($database->dblink,"SELECT id FROM ".TB_PREFIX."users WHERE id > 5 AND access < 8 ORDER BY dp DESC, id DESC Limit 10");
-                while($row2 = mysqli_fetch_array($result2)){
-                    if($row['id']==$row2['id']){
-
-                        $query3="SELECT Count(*) FROM ".TB_PREFIX."medal WHERE userid=".(int) $row['id']." AND categorie = 5";
-                        $result3=mysqli_query($database->dblink,$query3);
-                        $row3=mysqli_fetch_row($result3);
-
-                        //Look what color the ribbon must have
-                        if($row3[0]<='2'){
-                            $img="t22".$row3[0]."_1";
-                            switch ($row3[0]) {
-                                case "0":
-                                    $tekst="";
-                                    break;
-                                case "1":
-                                    $tekst="twice ";
-                                    break;
-                                case "2":
-                                    $tekst="three times ";
-                                    break;
-                            }
-                            $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '5', '0', '".(int) $week."', '".$tekst."', '".$img."')";
-                            $resul=mysqli_query($database->dblink,$quer);
-                        }
-                    }
+                    $medalCounts[$uid][$cat]['all']++;
+                    if ($pts <= 3) $medalCounts[$uid][$cat]['top3']++;
+                    if ($pts <= 10) $medalCounts[$uid][$cat]['top10']++;
                 }
             }
 
-            //you stand for 3rd / 5th / 10th time in the top 3 strikers
-            //top10 attackers
-            $result = mysqli_query($database->dblink,"SELECT id FROM ".TB_PREFIX."users WHERE id > 5 AND access < 8 ORDER BY ap DESC, id DESC Limit 10");
-            while($row = mysqli_fetch_array($result)){
-
-                $query1="SELECT Count(*) FROM ".TB_PREFIX."medal WHERE userid=".(int) $row['id']." AND categorie = 1 AND plaats<=3";
-                $result1=mysqli_query($database->dblink,$query1);
-                $row1=mysqli_fetch_row($result1);
-
-
-                //2x at present as it is so ribbon 3rd (bronze)
-                if($row1[0]=='3'){
-                    $img="t120_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '6', '0', '".(int) $week."', 'Three', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
-                //4x at present as it is so 5th medal (silver)
-                if($row1[0]=='5'){
-                    $img="t121_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '6', '0', '".(int) $week."', 'Five', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
-                //9x at present as it is so 10th medal (gold)
-                if($row1[0]=='10'){
-                    $img="t122_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '6', '0', '".(int) $week."', 'Ten', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
-
-            }
-            //you stand for 3rd / 5th / 10th time in the top 10 attackers
-            //top10 attackers
-            $result = mysqli_query($database->dblink,"SELECT id FROM ".TB_PREFIX."users WHERE id > 5 AND access < 8 ORDER BY ap DESC, id DESC Limit 10");
-            while($row = mysqli_fetch_array($result)){
-
-                $query1="SELECT Count(*) FROM ".TB_PREFIX."medal WHERE userid=".(int) $row['id']." AND categorie = 1 AND plaats<=10";
-                $result1=mysqli_query($database->dblink,$query1);
-                $row1=mysqli_fetch_row($result1);
-
-
-                //2x in gestaan, dit is 3e dus lintje (brons)
-                if($row1[0]=='3'){
-                    $img="t130_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '12', '0', '".(int) $week."', 'Three', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
-                //4x in gestaan, dit is 5e dus lintje (zilver)
-                if($row1[0]=='5'){
-                    $img="t131_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '12', '0', '".(int) $week."', 'Five', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
-                //9x at present as it is so 10th medal (gold)
-                if($row1[0]=='10'){
-                    $img="t132_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '12', '0', '".(int) $week."', 'Ten', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
-
-            }
-            //je staat voor 3e / 5e / 10e keer in de top 3 verdedigers
-            //Pak de top10 verdedigers
-            $result = mysqli_query($database->dblink,"SELECT id FROM ".TB_PREFIX."users WHERE id > 5 AND access < 8 ORDER BY dp DESC, id DESC Limit 10");
-            while($row = mysqli_fetch_array($result)){
-
-                $query1="SELECT Count(*) FROM ".TB_PREFIX."medal WHERE userid=".(int) $row['id']." AND categorie = 2 AND plaats<=3";
-                $result1=mysqli_query($database->dblink,$query1);
-                $row1=mysqli_fetch_row($result1);
-
-
-                //2x in gestaan, dit is 3e dus lintje (brons)
-                if($row1[0]=='3'){
-                    $img="t140_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '7', '0', '".(int) $week."', 'Three', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
-                //4x in gestaan, dit is 5e dus lintje (zilver)
-                if($row1[0]=='5'){
-                    $img="t141_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '7', '0', '".(int) $week."', 'Five', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
-                //9x at present as it is so 10th medal (gold)
-                if($row1[0]=='10'){
-                    $img="t142_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '7', '0', '".(int) $week."', 'Ten', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
-
-            }
-            //je staat voor 3e / 5e / 10e keer in de top 3 verdedigers
-            //Pak de top10 verdedigers
-            $result = mysqli_query($database->dblink,"SELECT id FROM ".TB_PREFIX."users WHERE id > 5 AND access < 8 ORDER BY dp DESC, id DESC Limit 10");
-            while($row = mysqli_fetch_array($result)){
-
-                $query1="SELECT Count(*) FROM ".TB_PREFIX."medal WHERE userid=".(int) $row['id']." AND categorie = 2 AND plaats<=10";
-                $result1=mysqli_query($database->dblink,$query1);
-                $row1=mysqli_fetch_row($result1);
-
-
-                //2x in gestaan, dit is 3e dus lintje (brons)
-                if($row1[0]=='3'){
-                    $img="t150_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '13', '0', '".(int) $week."', 'Three', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
-                //4x in gestaan, dit is 5e dus lintje (zilver)
-                if($row1[0]=='5'){
-                    $img="t151_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '13', '0', '".(int) $week."', 'Five', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
-                //9x at present as it is so 10th medal (gold)
-                if($row1[0]=='10'){
-                    $img="t152_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '13', '0', '".(int) $week."', 'Ten', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
-
+            // Attackers of the week (Cat 1)
+            foreach($top10Users[1] as $i => $row) {
+                $pos = $i + 1;
+                $img = "t2_".$pos;
+                $quer = "insert into ".TB_PREFIX."medal (userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", 1, $pos, ".(int) $week.", '".$row['points']."', '".$img."')";
+                mysqli_query($database->dblink, $quer);
             }
 
-            //je staat voor 3e / 5e / 10e keer in de top 3 klimmers
-            //Pak de top10 klimmers
-            $result = mysqli_query($database->dblink,"SELECT id FROM ".TB_PREFIX."users WHERE id > 5 AND access < 8 ORDER BY Rc DESC, id DESC Limit 10");
-            while($row = mysqli_fetch_array($result)){
-
-                $query1="SELECT Count(*) FROM ".TB_PREFIX."medal WHERE userid=".(int) $row['id']." AND categorie = 3 AND plaats<=3";
-                $result1=mysqli_query($database->dblink,$query1);
-                $row1=mysqli_fetch_row($result1);
-
-
-                //2x in gestaan, dit is 3e dus lintje (brons)
-                if($row1[0]=='3'){
-                    $img="t100_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '8', '0', '".(int) $week."', 'Three', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
-                //4x in gestaan, dit is 5e dus lintje (zilver)
-                if($row1[0]=='5'){
-                    $img="t101_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '8', '0', '".(int) $week."', 'Five', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
-                //9x at present as it is so 10th medal (gold)
-                if($row1[0]=='10'){
-                    $img="t102_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '8', '0', '".(int) $week."', 'Ten', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
+            // Defender of the week (Cat 2)
+            foreach($top10Users[2] as $i => $row) {
+                $pos = $i + 1;
+                $img = "t3_".$pos;
+                $quer = "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", 2, $pos, ".(int) $week.", '".$row['points']."', '".$img."')";
+                mysqli_query($database->dblink, $quer);
             }
-            //je staat voor 3e / 5e / 10e keer in de top 3 klimmers
-            //Pak de top10 klimmers
-            $result = mysqli_query($database->dblink,"SELECT id FROM ".TB_PREFIX."users WHERE id > 5 AND access < 8 ORDER BY Rc DESC, id DESC Limit 10");
-            while($row = mysqli_fetch_array($result)){
 
-                $query1="SELECT Count(*) FROM ".TB_PREFIX."medal WHERE userid=".(int) $row['id']." AND categorie = 3 AND plaats<=10";
-                $result1=mysqli_query($database->dblink,$query1);
-                $row1=mysqli_fetch_row($result1);
+            // Climbers of the week (Cat 3)
+            foreach($top10Users[3] as $i => $row) {
+                $pos = $i + 1;
+                $img = "t1_".$pos;
+                $quer = "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", 3, $pos, ".(int) $week.", '".$row['points']."', '".$img."')";
+                mysqli_query($database->dblink, $quer);
+            }
 
+            // Rank climbers of the week (Cat 10)
+            foreach($top10Users[10] as $i => $row) {
+                $pos = $i + 1;
+                $img = "t6_".$pos;
+                $quer = "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", 10, $pos, ".(int) $week.", '".$row['points']."', '".$img."')";
+                mysqli_query($database->dblink, $quer);
+            }
 
-                //2x in gestaan, dit is 3e dus lintje (brons)
-                if($row1[0]=='3'){
-                    $img="t110_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '14', '0', '".(int) $week."', 'Three', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
-                //4x in gestaan, dit is 5e dus lintje (zilver)
-                if($row1[0]=='5'){
-                    $img="t111_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '14', '0', '".(int) $week."', 'Five', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
-                //9x at present as it is so 10th medal (gold)
-                if($row1[0]=='10'){
-                    $img="t112_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '14', '0', '".(int) $week."', 'Ten', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
+            // Robbers of the week (Cat 4)
+            foreach($top10Users[4] as $i => $row) {
+                $pos = $i + 1;
+                $img = "t4_".$pos;
+                $quer = "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", 4, $pos, ".(int) $week.", '".$row['points']."', '".$img."')";
+                mysqli_query($database->dblink, $quer);
+            }
+
+            // Part of the bonus for top 10 attack + defense out
+            $attackerIds = array_column($top10Users[1], 'id');
+            $defenderIds = array_column($top10Users[2], 'id');
+            $bothIds = array_intersect($attackerIds, $defenderIds);
+
+            foreach($bothIds as $uid) {
+                $count5 = isset($medalCounts[$uid][5]['all']) ? $medalCounts[$uid][5]['all'] : 0;
+                if($count5 <= 2){
+                    $img = "t22".$count5."_1";
+                    $tekst = ($count5 == 1) ? "twice " : (($count5 == 2) ? "three times " : "");
+                    $quer = "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '5', '0', ".(int) $week.", '".$tekst."', '".$img."')";
+                    mysqli_query($database->dblink, $quer);
                 }
             }
 
-            //je staat voor 3e / 5e / 10e keer in de top 3 klimmers
-            //Pak de top3 rank climbers
-            $result = mysqli_query($database->dblink,"SELECT id FROM ".TB_PREFIX."users WHERE id > 5 AND access < 8 ORDER BY clp DESC, id DESC Limit 10");
-            while($row = mysqli_fetch_array($result)){
-
-                $query1="SELECT Count(*) FROM ".TB_PREFIX."medal WHERE userid=".(int) $row['id']." AND categorie = 10 AND plaats<=3";
-                $result1=mysqli_query($database->dblink,$query1);
-                $row1=mysqli_fetch_row($result1);
-
-
-                //2x in gestaan, dit is 3e dus lintje (brons)
-                if($row1[0]=='3'){
-                    $img="t200_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '11', '0', '".(int) $week."', 'Three', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
-                //4x in gestaan, dit is 5e dus lintje (zilver)
-                if($row1[0]=='5'){
-                    $img="t201_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '11', '0', '".(int) $week."', 'Five', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
-                //9x at present as it is so 10th medal (gold)
-                if($row1[0]=='10'){
-                    $img="t202_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '11', '0', '".(int) $week."', 'Ten', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
-            }
-            //je staat voor 3e / 5e / 10e keer in de top 10klimmers
-            //Pak de top3 rank climbers
-            $result = mysqli_query($database->dblink,"SELECT id FROM ".TB_PREFIX."users WHERE id > 5 AND access < 8 ORDER BY clp DESC, id DESC Limit 10");
-            while($row = mysqli_fetch_array($result)){
-
-                $query1="SELECT Count(*) FROM ".TB_PREFIX."medal WHERE userid=".(int) $row['id']." AND categorie = 10 AND plaats<=10";
-                $result1=mysqli_query($database->dblink,$query1);
-                $row1=mysqli_fetch_row($result1);
-
-
-                //2x in gestaan, dit is 3e dus lintje (brons)
-                if($row1[0]=='3'){
-                    $img="t210_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '16', '0', '".(int) $week."', 'Three', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
-                //4x in gestaan, dit is 5e dus lintje (zilver)
-                if($row1[0]=='5'){
-                    $img="t211_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '16', '0', '".(int) $week."', 'Five', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
-                //9x at present as it is so 10th medal (gold)
-                if($row1[0]=='10'){
-                    $img="t212_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '16', '0', '".(int) $week."', 'Ten', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
+            // Milestone: striker checks (Cat 6 based on Cat 1 medals)
+            $strikersTop10 = $top10Users[1];
+            foreach($strikersTop10 as $i => $row) {
+                $uid = $row['id'];
+                $pos = $i + 1;
+                $count1top3 = (isset($medalCounts[$uid][1]['top3']) ? $medalCounts[$uid][1]['top3'] : 0) + ($pos <= 3 ? 1 : 0);
+                if($count1top3 == 3) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '6', '0', ".(int) $week.", 'Three', 't120_1')");
+                } elseif($count1top3 == 5) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '6', '0', ".(int) $week.", 'Five', 't121_1')");
+                } elseif($count1top3 == 10) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '6', '0', ".(int) $week.", 'Ten', 't122_1')");
                 }
             }
 
-            //je staat voor 3e / 5e / 10e keer in de top 10 overvallers
-            //Pak de top10 overvallers
-            $result = mysqli_query($database->dblink,"SELECT id FROM ".TB_PREFIX."users WHERE id > 5 AND access < 8 ORDER BY RR DESC, id DESC Limit 10");
-            while($row = mysqli_fetch_array($result)){
-
-                $query1="SELECT Count(*) FROM ".TB_PREFIX."medal WHERE userid=".(int) $row['id']." AND categorie = 4 AND plaats<=3";
-                $result1=mysqli_query($database->dblink,$query1);
-                $row1=mysqli_fetch_row($result1);
-
-
-                //2x in gestaan, dit is 3e dus lintje (brons)
-                if($row1[0]=='3'){
-                    $img="t160_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '9', '0', '".(int) $week."', 'Three', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
-                //4x in gestaan, dit is 5e dus lintje (zilver)
-                if($row1[0]=='5'){
-                    $img="t161_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '9', '0', '".(int) $week."', 'Five', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
-                //9x at present as it is so 10th medal (gold)
-                if($row1[0]=='10'){
-                    $img="t162_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '9', '0', '".(int) $week."', 'Ten', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
-            }
-            //je staat voor 3e / 5e / 10e keer in de top 10 overvallers
-            //Pak de top10 overvallers
-            $result = mysqli_query($database->dblink,"SELECT id FROM ".TB_PREFIX."users WHERE id > 5 AND access < 8 ORDER BY RR DESC, id DESC Limit 10");
-            while($row = mysqli_fetch_array($result)){
-
-                $query1="SELECT Count(*) FROM ".TB_PREFIX."medal WHERE userid=".(int) $row['id']." AND categorie = 4 AND plaats<=10";
-                $result1=mysqli_query($database->dblink,$query1);
-                $row1=mysqli_fetch_row($result1);
-
-
-                //2x in gestaan, dit is 3e dus lintje (brons)
-                if($row1[0]=='3'){
-                    $img="t170_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '15', '0', '".(int) $week."', 'Three', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
-                //4x in gestaan, dit is 5e dus lintje (zilver)
-                if($row1[0]=='5'){
-                    $img="t171_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '15', '0', '".(int) $week."', 'Five', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
-                }
-                //9x at present as it is so 10th medal (gold)
-                if($row1[0]=='10'){
-                    $img="t172_1";
-                    $quer="insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '15', '0', '".(int) $week."', 'Ten', '".$img."')";
-                    $resul=mysqli_query($database->dblink,$quer);
+            // Milestone top 10 strikers (Cat 12 based on Cat 1 medals)
+            foreach($top10Users[1] as $row) {
+                $uid = $row['id'];
+                $count1top10 = (isset($medalCounts[$uid][1]['top10']) ? $medalCounts[$uid][1]['top10'] : 0) + 1; // All top10Users[1] are top 10
+                if($count1top10 == 3) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '12', '0', ".(int) $week.", 'Three', 't130_1')");
+                } elseif($count1top10 == 5) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '12', '0', ".(int) $week.", 'Five', 't131_1')");
+                } elseif($count1top10 == 10) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '12', '0', ".(int) $week.", 'Ten', 't132_1')");
                 }
             }
 
-            //Put all true dens to 0
-            $query="SELECT id FROM ".TB_PREFIX."users WHERE id > 5 AND access < 8 ORDER BY id+0 DESC";
-            $result=mysqli_query($database->dblink,$query);
-            $userIDs = [];
-            for ($i=0; $row=mysqli_fetch_row($result); $i++){
-                $userIDs[] = (int) $row[0];
+            // Milestone top 3 defenders (Cat 7 based on Cat 2 medals)
+            foreach($top10Users[2] as $i => $row) {
+                $uid = $row['id'];
+                $pos = $i + 1;
+                $count2top3 = (isset($medalCounts[$uid][2]['top3']) ? $medalCounts[$uid][2]['top3'] : 0) + ($pos <= 3 ? 1 : 0);
+                if($count2top3 == 3) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '7', '0', ".(int) $week.", 'Three', 't140_1')");
+                } elseif($count2top3 == 5) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '7', '0', ".(int) $week.", 'Five', 't141_1')");
+                } elseif($count2top3 == 10) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '7', '0', ".(int) $week.", 'Ten', 't142_1')");
+                }
             }
 
-            if (count($userIDs)) {
-                mysqli_query($database->dblink,"UPDATE ".TB_PREFIX."users SET ap=0, dp=0,Rc=0,clp=0, RR=0 WHERE id IN(".implode(', ', $userIDs).")");
+            // Milestone top 10 defenders (Cat 13 based on Cat 2 medals)
+            foreach($top10Users[2] as $row) {
+                $uid = $row['id'];
+                $count2top10 = (isset($medalCounts[$uid][2]['top10']) ? $medalCounts[$uid][2]['top10'] : 0) + 1;
+                if($count2top10 == 3) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '13', '0', ".(int) $week.", 'Three', 't150_1')");
+                } elseif($count2top10 == 5) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '13', '0', ".(int) $week.", 'Five', 't151_1')");
+                } elseif($count2top10 == 10) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '13', '0', ".(int) $week.", 'Ten', 't152_1')");
+                }
             }
+
+            // Milestone top 3 climbers (Cat 8 based on Cat 3 medals)
+            foreach($top10Users[3] as $i => $row) {
+                $uid = $row['id'];
+                $pos = $i + 1;
+                $count3top3 = (isset($medalCounts[$uid][3]['top3']) ? $medalCounts[$uid][3]['top3'] : 0) + ($pos <= 3 ? 1 : 0);
+                if($count3top3 == 3) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '8', '0', ".(int) $week.", 'Three', 't100_1')");
+                } elseif($count3top3 == 5) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '8', '0', ".(int) $week.", 'Five', 't101_1')");
+                } elseif($count3top3 == 10) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '8', '0', ".(int) $week.", 'Ten', 't102_1')");
+                }
+            }
+
+            // Milestone top 10 climbers (Cat 14 based on Cat 3 medals)
+            foreach($top10Users[3] as $row) {
+                $uid = $row['id'];
+                $count3top10 = (isset($medalCounts[$uid][3]['top10']) ? $medalCounts[$uid][3]['top10'] : 0) + 1;
+                if($count3top10 == 3) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '14', '0', ".(int) $week.", 'Three', 't110_1')");
+                } elseif($count3top10 == 5) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '14', '0', ".(int) $week.", 'Five', 't111_1')");
+                } elseif($count3top10 == 10) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '14', '0', ".(int) $week.", 'Ten', 't112_1')");
+                }
+            }
+
+            // Milestone top 3 rank climbers (Cat 11 based on Cat 10 medals)
+            foreach($top10Users[10] as $i => $row) {
+                $uid = $row['id'];
+                $pos = $i + 1;
+                $count10top3 = (isset($medalCounts[$uid][10]['top3']) ? $medalCounts[$uid][10]['top3'] : 0) + ($pos <= 3 ? 1 : 0);
+                if($count10top3 == 3) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '11', '0', ".(int) $week.", 'Three', 't200_1')");
+                } elseif($count10top3 == 5) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '11', '0', ".(int) $week.", 'Five', 't201_1')");
+                } elseif($count10top3 == 10) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '11', '0', ".(int) $week.", 'Ten', 't202_1')");
+                }
+            }
+
+            // Milestone top 10 rank climbers (Cat 16 based on Cat 10 medals)
+            foreach($top10Users[10] as $row) {
+                $uid = $row['id'];
+                $count10top10 = (isset($medalCounts[$uid][10]['top10']) ? $medalCounts[$uid][10]['top10'] : 0) + 1;
+                if($count10top10 == 3) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '16', '0', ".(int) $week.", 'Three', 't210_1')");
+                } elseif($count10top10 == 5) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '16', '0', ".(int) $week.", 'Five', 't211_1')");
+                } elseif($count10top10 == 10) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '16', '0', ".(int) $week.", 'Ten', 't212_1')");
+                }
+            }
+
+            // Milestone top 3 robbers (Cat 9 based on Cat 4 medals)
+            foreach($top10Users[4] as $i => $row) {
+                $uid = $row['id'];
+                $pos = $i + 1;
+                $count4top3 = (isset($medalCounts[$uid][4]['top3']) ? $medalCounts[$uid][4]['top3'] : 0) + ($pos <= 3 ? 1 : 0);
+                if($count4top3 == 3) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '9', '0', ".(int) $week.", 'Three', 't160_1')");
+                } elseif($count4top3 == 5) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '9', '0', ".(int) $week.", 'Five', 't161_1')");
+                } elseif($count4top3 == 10) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '9', '0', ".(int) $week.", 'Ten', 't162_1')");
+                }
+            }
+
+            // Milestone top 10 robbers (Cat 15 based on Cat 4 medals)
+            foreach($top10Users[4] as $row) {
+                $uid = $row['id'];
+                $count4top10 = (isset($medalCounts[$uid][4]['top10']) ? $medalCounts[$uid][4]['top10'] : 0) + 1;
+                if($count4top10 == 3) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '15', '0', ".(int) $week.", 'Three', 't170_1')");
+                } elseif($count4top10 == 5) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '15', '0', ".(int) $week.", 'Five', 't171_1')");
+                } elseif($count4top10 == 10) {
+                    mysqli_query($database->dblink, "insert into ".TB_PREFIX."medal(userid, categorie, plaats, week, points, img) values(".(int) $uid.", '15', '0', ".(int) $week.", 'Ten', 't172_1')");
+                }
+            }
+
+            // Reset user points
+            mysqli_query($database->dblink, "UPDATE ".TB_PREFIX."users SET ap=0, dp=0, Rc=0, clp=0, RR=0 WHERE id > 5 AND access < 8");
 
             //Start alliance Medals wooot
+            $top10Allies = [];
+            $allyCategories = [
+                1 => "ap DESC, id DESC",  // Attackers
+                2 => "dp DESC, id DESC",  // Defenders (using consistent sort)
+                4 => "RR DESC, id DESC",  // Robbers
+                3 => "clp DESC, id DESC"  // Rank climbers (Cat 3 for alliance)
+            ];
 
-            //Aanvallers v/d Week
-            $result = mysqli_query($database->dblink,"SELECT id, ap FROM ".TB_PREFIX."alidata ORDER BY ap DESC, id DESC Limit 10");
-            $i=0;     while($row = mysqli_fetch_array($result)){
-                $i++;    $img="a2_".($i)."";
-                $quer="insert into ".TB_PREFIX."allimedal(allyid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '1', ".($i).", '".$allyweek."', '".$row['ap']."', '".$img."')";
-                $resul=mysqli_query($database->dblink,$quer);
+            $allTopAllyIds = [];
+            foreach($allyCategories as $catId => $order) {
+                $query = "SELECT id, ".( ($catId == 1) ? 'ap' : (($catId == 2) ? 'dp' : (($catId == 4) ? 'RR' : 'clp')) )." as points FROM ".TB_PREFIX."alidata ORDER BY $order Limit 10";
+                $res = mysqli_query($database->dblink, $query);
+                $top10Allies[$catId] = [];
+                while($row = mysqli_fetch_array($res, MYSQLI_ASSOC)) {
+                    $top10Allies[$catId][] = $row;
+                    $allTopAllyIds[] = (int)$row['id'];
+                }
+            }
+            $allTopAllyIds = array_unique($allTopAllyIds);
+
+            // Aanvallers v/d Week
+            foreach($top10Allies[1] as $i => $row) {
+                $pos = $i + 1;
+                $img = "a2_".$pos;
+                $quer = "insert into ".TB_PREFIX."allimedal(allyid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '1', $pos, '".$allyweek."', '".$row['points']."', '".$img."')";
+                mysqli_query($database->dblink, $quer);
             }
 
-            //Verdediger v/d Week
-            $result = mysqli_query($database->dblink,"SELECT id, dp FROM ".TB_PREFIX."alidata ORDER BY dp DESC Limit 10");
-            $i=0;     while($row = mysqli_fetch_array($result)){
-                $i++;    $img="a3_".($i)."";
-                $quer="insert into ".TB_PREFIX."allimedal(allyid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '2', ".($i).", '".$allyweek."', '".$row['dp']."', '".$img."')";
-                $resul=mysqli_query($database->dblink,$quer);
+            // Verdediger v/d Week
+            foreach($top10Allies[2] as $i => $row) {
+                $pos = $i + 1;
+                $img = "a3_".$pos;
+                $quer = "insert into ".TB_PREFIX."allimedal(allyid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '2', $pos, '".$allyweek."', '".$row['points']."', '".$img."')";
+                mysqli_query($database->dblink, $quer);
             }
 
-            //Overvallers v/d Week
-            $result = mysqli_query($database->dblink,"SELECT id, RR FROM ".TB_PREFIX."alidata ORDER BY RR DESC, id DESC Limit 10");
-            $i=0;     while($row = mysqli_fetch_array($result)){
-                $i++;    $img="a4_".($i)."";
-                $quer="insert into ".TB_PREFIX."allimedal(allyid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '4', ".($i).", '".$allyweek."', '".$row['RR']."', '".$img."')";
-                $resul=mysqli_query($database->dblink,$quer);
+            // Overvallers v/d Week
+            foreach($top10Allies[4] as $i => $row) {
+                $pos = $i + 1;
+                $img = "a4_".$pos;
+                $quer = "insert into ".TB_PREFIX."allimedal(allyid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '4', $pos, '".$allyweek."', '".$row['points']."', '".$img."')";
+                mysqli_query($database->dblink, $quer);
             }
 
-            //Rank climbers of the week
-            $result = mysqli_query($database->dblink,"SELECT id, clp FROM ".TB_PREFIX."alidata ORDER BY clp DESC Limit 10");
-            $i=0;     while($row = mysqli_fetch_array($result)){
-                $i++;    $img="a1_".($i)."";
-                $quer="insert into ".TB_PREFIX."allimedal(allyid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '3', ".($i).", '".$allyweek."', '".$row['clp']."', '".$img."')";
-                $resul=mysqli_query($database->dblink,$quer);
+            // Rank climbers of the week
+            foreach($top10Allies[3] as $i => $row) {
+                $pos = $i + 1;
+                $img = "a1_".$pos;
+                $quer = "insert into ".TB_PREFIX."allimedal(allyid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '3', $pos, '".$allyweek."', '".$row['points']."', '".$img."')";
+                mysqli_query($database->dblink, $quer);
             }
 
-            $result = mysqli_query($database->dblink,"SELECT * FROM ".TB_PREFIX."alidata ORDER BY ap DESC, id DESC Limit 10");
-            while($row = mysqli_fetch_array($result)){
+            // Alliance milestone: both top 10 attack and defense
+            $bothAllyIds = array_intersect(array_column($top10Allies[1], 'id'), array_column($top10Allies[2], 'id'));
+            if (!empty($bothAllyIds)) {
+                $allyMedalCounts = [];
+                $query = "SELECT allyid, COUNT(*) as total FROM ".TB_PREFIX."allimedal WHERE allyid IN (".implode(',', $bothAllyIds).") AND categorie = 5 GROUP BY allyid";
+                $res = mysqli_query($database->dblink, $query);
+                while($row = mysqli_fetch_array($res, MYSQLI_ASSOC)) $allyMedalCounts[$row['allyid']] = $row['total'];
 
-                //Pak de top10 verdedigers
-                $result2 = mysqli_query($database->dblink,"SELECT id FROM ".TB_PREFIX."alidata ORDER BY dp DESC, id DESC Limit 10");
-                while($row2 = mysqli_fetch_array($result2)){
-                    if($row['id']==$row2['id']){
-
-                        $query3="SELECT Count(*) FROM ".TB_PREFIX."allimedal WHERE allyid=".(int) $row['id']." AND categorie = 5";
-                        $result3=mysqli_query($database->dblink,$query3);
-                        $row3=mysqli_fetch_row($result3);
-
-                        //Look what color the ribbon must have
-                        if($row3[0]<='2'){
-                            $img="t22".$row3[0]."_1";
-                            switch ($row3[0]) {
-                                case "0":
-                                    $tekst="";
-                                    break;
-                                case "1":
-                                    $tekst="twice ";
-                                    break;
-                                case "2":
-                                    $tekst="three times ";
-                                    break;
-                            }
-                            $quer="insert into ".TB_PREFIX."allimedal(allyid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '5', '0', '".$allyweek."', '".$tekst."', '".$img."')";
-                            $resul=mysqli_query($database->dblink,$quer);
-                        }
+                foreach($bothAllyIds as $aid) {
+                    $count5 = isset($allyMedalCounts[$aid]) ? $allyMedalCounts[$aid] : 0;
+                    if($count5 <= 2){
+                        $img = "t22".$count5."_1";
+                        $tekst = ($count5 == 1) ? "twice " : (($count5 == 2) ? "three times " : "");
+                        $quer = "insert into ".TB_PREFIX."allimedal(allyid, categorie, plaats, week, points, img) values(".(int) $aid.", '5', '0', '".$allyweek."', '".$tekst."', '".$img."')";
+                        mysqli_query($database->dblink, $quer);
                     }
                 }
             }
 
-            $query="SELECT id FROM ".TB_PREFIX."alidata ORDER BY id+0 DESC";
-            $result=mysqli_query($database->dblink,$query);
-
-            $aliIDs = [];
-            for ($i=0; $row=mysqli_fetch_row($result); $i++){
-                $aliIDs[] = (int) $row[0];
-            }
-
-            if (count($aliIDs)) {
-                mysqli_query($database->dblink,"UPDATE ".TB_PREFIX."alidata SET ap=0, dp=0,RR=0,clp=0 WHERE id IN(".implode(', ', $aliIDs).")");
-            }
+            // Reset alliance points
+            mysqli_query($database->dblink, "UPDATE ".TB_PREFIX."alidata SET ap=0, dp=0, RR=0, clp=0");
 
             $q = "UPDATE ".TB_PREFIX."config SET lastgavemedal=".$time;
             $database->query($q);
