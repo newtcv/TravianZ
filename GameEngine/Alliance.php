@@ -264,7 +264,7 @@ class Alliance {
 		/*****************************************
 		Function to reject an invitation
 		*****************************************/
-		private function rejectInvite($get) {
+		protected function rejectInvite($get) {
 			global $database, $session;
 
 			foreach($this->inviteArray as $invite) {
@@ -280,7 +280,7 @@ class Alliance {
 		/*****************************************
 		Function to del an invitation
 		*****************************************/
-		private function delInvite($get) {
+		protected function delInvite($get) {
 			global $database, $session;
 
 			$inviteArray = $database->getAliInvitations($session->alliance);
@@ -298,7 +298,7 @@ class Alliance {
 		/*****************************************
 		Function to accept an invitation
 		*****************************************/
-		private function acceptInvite($get) {
+		protected function acceptInvite($get) {
 			global $form, $database, $session;
 
 			foreach ($this->inviteArray as $invite) {
@@ -331,7 +331,7 @@ class Alliance {
 		/*****************************************
 		Function to create an alliance
 		*****************************************/
-		private function createAlliance($post) {
+		protected function createAlliance($post) {
 			global $form, $database, $session, $bid18, $building;
 
 			if(!isset($post['ally1']) || $post['ally1'] == "") {
@@ -375,7 +375,7 @@ class Alliance {
 		/*****************************************
 		Function to change the alliance name
 		*****************************************/
-		private function changeAliName($get) {
+		protected function changeAliName($get) {
 			global $form, $database, $session;
 			
 			$userAlly = $database->getAlliance($session->alliance);
@@ -405,7 +405,7 @@ class Alliance {
 		/*****************************************
 		Function to create/change the alliance description
 		*****************************************/
-		private function updateAlliProfile($post) {
+		protected function updateAlliProfile($post) {
 			global $database, $session, $form;
 
 			if($this->userPermArray['opt3'] == 0) {
@@ -424,7 +424,7 @@ class Alliance {
 		/*****************************************
 		Function to change the user permissions
 		*****************************************/
-		private function changeUserPermissions($post)
+		protected function changeUserPermissions($post)
 		{
 			global $database, $session, $form;
 
@@ -451,7 +451,7 @@ class Alliance {
 		/*****************************************
 		Function to kick a user from alliance
 		*****************************************/
-		private function kickAlliUser($post) {
+		protected function kickAlliUser($post) {
 			global $database, $session, $form;
 
 			$UserData = $database->getUserArray($post['a_user'], 1);
@@ -506,7 +506,7 @@ class Alliance {
 		/*****************************************
 		Function to quit from alliance
 		*****************************************/
-		private function quitally($post) {
+		protected function quitally($post) {
 			global $database, $session, $form;
 
 			if(!isset($post['pw']) || $post['pw'] == "") {
@@ -575,7 +575,7 @@ class Alliance {
 			}
 		}
 
-		private function changediplomacy($post) {
+		protected function changediplomacy($post) {
 			global $database, $session, $form;
 
 			if($this->userPermArray['opt6'] == 1){
