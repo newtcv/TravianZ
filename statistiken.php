@@ -22,6 +22,10 @@ $_GET['aid'] = $session->alliance;
 $_GET['hero'] = count($database->getHero($session->uid));
 $ranking->procRankReq($_GET);
 $ranking->procRank($_POST);
+if (isset($_GET['id'])) {
+	$_GET['id'] = (int)$_GET['id'];
+}
+
 if(isset($_GET['newdid'])) {
 	$_SESSION['wid'] = $_GET['newdid'];
 	header("Location: ".$_SERVER['PHP_SELF']."?id=".$_GET['id']);

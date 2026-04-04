@@ -1,5 +1,6 @@
 <?php
 if(!isset($_GET['id'])){ $_GET['id']='1'; }
+$_GET['id'] = (int)$_GET['id'];
 ?>
 <table cellpadding="1" cellspacing="1" id="search_navi">
 					<tr>						
