@@ -8484,23 +8484,18 @@ References: User ID/Message ID, Mode
     }
 
     function getvacmodexy($wref){
-        // TODO: refactor vacation mode
         list ($wref) = $this->escape_input((int) $wref);
-        $q = "SELECT id,oasistype,occupied FROM " . TB_PREFIX . "wdata where id = $wref";
+        $q = "SELECT u.vac_mode
+              FROM " . TB_PREFIX . "wdata w
+              JOIN " . TB_PREFIX . "vdata v ON v.wref = w.id
+              JOIN " . TB_PREFIX . "users u ON u.id = v.owner
+              WHERE w.id = $wref AND w.occupied != 0 AND w.oasistype = 0 AND v.owner != 0";
         $result = mysqli_query($this->dblink, $q);
-        $dbarray = mysqli_fetch_array($result);
-        if ($dbarray['occupied'] != 0 && $dbarray['oasistype'] == 0) {
-            $q1 = "SELECT owner FROM " . TB_PREFIX . "vdata where wref = " . (int) $dbarray['id'] . "";
-            $result1 = mysqli_query($this->dblink, $q1);
-            $dbarray1 = mysqli_fetch_array($result1);
-            if ($dbarray1['owner'] != 0) {
-                $q2 = "SELECT vac_mode,vac_time FROM " . TB_PREFIX . "users where id = " . (int) $dbarray1['owner'] . "";
-                $result2 = mysqli_query($this->dblink, $q2);
-                $dbarray2 = mysqli_fetch_array($result2);
-                return $dbarray2['vac_mode'] == 1;
-            }
-        } 
-        else return false;
+        if ($result && mysqli_num_rows($result) > 0) {
+            $dbarray = mysqli_fetch_array($result);
+            return $dbarray['vac_mode'] == 1;
+        }
+        return false;
     }
 
     // no need to cache this method
