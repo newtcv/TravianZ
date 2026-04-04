@@ -445,14 +445,17 @@ class Automation {
                     mysqli_query($database->dblink,"TRUNCATE ".TB_PREFIX."bdata");
                 }
 
-                // TODO: find out what exactly these conditions are for
-                // no special military conditioning for Teutons and Gauls
-                if ($database->getUserField($villageOwner, "tribe", 0) != 1) $loopconUpdates[$indi['wid']] = '';                 
-                else
-                {
-                    // special condition for Roman military buildings
-                    if ($indi['field'] > 18) $loopconUpdates[$indi['wid']] = ' AND field > 18';                    
-                    else $loopconUpdates[$indi['wid']] = ' AND field < 19';                                      
+                // Romans have a special ability to construct/upgrade a resource field (IDs 1-18)
+                // and a village building (IDs > 18) simultaneously. Other tribes share a single queue.
+                if ($database->getUserField($villageOwner, "tribe", 0) != 1) {
+                    $loopconUpdates[$indi['wid']] = '';
+                } else {
+                    // Specific loop condition updates for Romans based on what was built
+                    if ($indi['field'] > 18) {
+                        $loopconUpdates[$indi['wid']] = ' AND field > 18';
+                    } else {
+                        $loopconUpdates[$indi['wid']] = ' AND field < 19';
+                    }
                 }
 
                 // Update ww last finish upgrade
@@ -475,7 +478,7 @@ class Automation {
         foreach ($villagesAffected as $affected_id) $this->recountPop($affected_id, false);
 
         // update data that can be done in one swoop instead of using multiple update queries
-        // no special checks for Romans
+        // The update condition relies on the tribe-specific logic determined earlier (empty for non-Romans)
         foreach ($loopconUpdates as $villageId => $updateCondition) {
             $database->query(
                 "UPDATE
