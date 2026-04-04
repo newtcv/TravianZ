@@ -655,24 +655,40 @@ class Battle {
 
         if(!empty($DefendersAll)){
             $battleHeroesCache = [];
+            $dead_hero_ids = [];
+            $damaged_hero_ids = [];
+            $damage_health = round(100 * $result[2]);
+
             foreach($DefendersAll as $defenders) {
                 if($defenders['hero'] > 0) {
                     $battleHeroesCache[$defenders['from']] = $this->getBattleHero($database->getVillageField($defenders['from'],"owner"));
                     $heroarraydefender = $battleHeroesCache[$defenders['from']];
                     $_result = mysqli_query($database->dblink,"select heroid, health from " . TB_PREFIX . "hero where `dead`='0' and `heroid`=".(int) $heroarraydefender['heroid']);
                     $fdb = mysqli_fetch_array($_result);
-                    $hero_id = (int) $fdb['heroid'];
-                    $hero_health = $fdb['health'];
-                    $damage_health = round(100 * $result[2]);
-                    if ($hero_health <= $damage_health || $damage_health > 90){
-                        //hero die
-                        $result['deadheroref'][$defenders['id']] = 1;
-                        mysqli_query($database->dblink,"update " . TB_PREFIX . "hero set `dead` = 1, `health` = 0 where `heroid`=".(int) $hero_id);
-                    }else{
-                        $result['deadheroref'][$defenders['id']] = 0;
-                        mysqli_query($database->dblink,"update " . TB_PREFIX . "hero set `health`=`health`-".(int) $damage_health." where `heroid`=".(int) $hero_id);
+                    if ($fdb) {
+                        $hero_id = (int) $fdb['heroid'];
+                        $hero_health = $fdb['health'];
+
+                        if ($hero_health <= $damage_health || $damage_health > 90){
+                            //hero die
+                            $result['deadheroref'][$defenders['id']] = 1;
+                            $dead_hero_ids[] = $hero_id;
+                        }else{
+                            $result['deadheroref'][$defenders['id']] = 0;
+                            $damaged_hero_ids[] = $hero_id;
+                        }
                     }
                 }
+            }
+
+            if(!empty($dead_hero_ids)){
+                $dead_ids_str = implode(',', $dead_hero_ids);
+                mysqli_query($database->dblink,"update " . TB_PREFIX . "hero set `dead` = 1, `health` = 0 where `heroid` IN (".$dead_ids_str.")");
+            }
+
+            if(!empty($damaged_hero_ids)){
+                $damaged_ids_str = implode(',', $damaged_hero_ids);
+                mysqli_query($database->dblink,"update " . TB_PREFIX . "hero set `health`=`health`-".(int) $damage_health." where `heroid` IN (".$damaged_ids_str.")");
             }
         }
         unset($_result, $fdb, $hero_id, $hero_health, $damage_health);
