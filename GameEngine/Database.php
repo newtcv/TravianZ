@@ -8483,24 +8483,24 @@ References: User ID/Message ID, Mode
 		return;
     }
 
-    function getvacmodexy($wref){
-        // TODO: refactor vacation mode
-        list ($wref) = $this->escape_input((int) $wref);
-        $q = "SELECT id,oasistype,occupied FROM " . TB_PREFIX . "wdata where id = $wref";
-        $result = mysqli_query($this->dblink, $q);
-        $dbarray = mysqli_fetch_array($result);
-        if ($dbarray['occupied'] != 0 && $dbarray['oasistype'] == 0) {
-            $q1 = "SELECT owner FROM " . TB_PREFIX . "vdata where wref = " . (int) $dbarray['id'] . "";
-            $result1 = mysqli_query($this->dblink, $q1);
-            $dbarray1 = mysqli_fetch_array($result1);
-            if ($dbarray1['owner'] != 0) {
-                $q2 = "SELECT vac_mode,vac_time FROM " . TB_PREFIX . "users where id = " . (int) $dbarray1['owner'] . "";
-                $result2 = mysqli_query($this->dblink, $q2);
-                $dbarray2 = mysqli_fetch_array($result2);
-                return $dbarray2['vac_mode'] == 1;
+    function getvacmodexy($wref) {
+        $wref = (int) $wref;
+
+        // Fetch world data (cached)
+        $wdata = $this->getVillageByWorldID($wref);
+
+        if (isset($wdata['occupied']) && $wdata['occupied'] != 0 && isset($wdata['oasistype']) && $wdata['oasistype'] == 0) {
+            // Fetch village owner
+            $owner = $this->getVillageField($wref, 'owner');
+
+            if ($owner != 0) {
+                // Fetch user's vacation mode
+                $vac_mode = $this->getUserField($owner, 'vac_mode', 0);
+                return $vac_mode == 1;
             }
-        } 
-        else return false;
+        }
+
+        return false;
     }
 
     // no need to cache this method
