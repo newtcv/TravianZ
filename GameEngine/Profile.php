@@ -152,7 +152,7 @@ class Profile {
 		exit;
 	}
 
-	private function removeSitter($get) {
+	protected function removeSitter($get) {
 		global $database,$session;
 
 		if($get['a'] == $session->checker) {
@@ -166,7 +166,7 @@ class Profile {
 		exit;
 	}
 
-	private function cancelDeleting($get) {
+	protected function cancelDeleting($get) {
 		global $database, $session;
 		
 		$database->setDeleting($session->uid,1);
@@ -174,7 +174,7 @@ class Profile {
 		exit;
 	}
 
-	private function removeMeSit($get) {
+	protected function removeMeSit($get) {
 		global $database, $session;
 
 		if($get['a'] == $session->checker) {
