@@ -173,7 +173,7 @@ class Alliance {
 		
 		public function redirect($get = null)
 		{
-			header("Location: allianz.php?s=2".(isset($get['fid']) && !empty($get['fid']) && $get['admin'] != 'pos' ? "&fid=".$get['fid']."" : "").
+			header("Location: allianz.php?s=2".(isset($get['fid']) && !empty($get['fid']) && (!isset($get['admin']) || $get['admin'] != 'pos') ? "&fid=".$get['fid']."" : "").
 					(isset($get['admin']) && !empty($get['admin']) ? "&admin=switch_admin" : ""));
 			exit;
 		}
