@@ -122,9 +122,16 @@ class Building {
                     }
                 }
             }else{
-                header('Location: '.$_SERVER['SCRIPT_NAME']);
-                exit;
+                $this->invalidAction();
             }
+    }
+
+    /**
+     * Invalid action fallback
+     */
+    protected function invalidAction(){
+        header('Location: '.$_SERVER['SCRIPT_NAME']);
+        exit;
     }
 
     /**
@@ -133,7 +140,7 @@ class Building {
      * @param int $tid the id where the building is built/upgraded
      */
     
-    private function redirect($tid){
+    protected function redirect($tid){
         if ($tid >= 19) header("Location: dorf2.php");    
         else header("Location: dorf1.php");
         exit;
@@ -513,7 +520,7 @@ class Building {
 	    return false;
 	}
 	
-	private function meetRequirement($id) {
+	protected function meetRequirement($id) {
 		global $village,$session,$database;
 		
 		$isBuilt = $this->getTypeField($id);
@@ -575,7 +582,7 @@ class Building {
         }
 	}
 
-	private function checkResource($tid, $id) {
+	protected function checkResource($tid, $id) {
 		$name = "bid".$tid;
 		global $village,$$name,$database;
 		
