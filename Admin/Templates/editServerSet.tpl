@@ -64,6 +64,7 @@ function refresh(tz) {
                                 <option value="es" <?php if (LANG=="es") echo "selected";?>>Spain</option>
                                 <option value="rs" <?php if (LANG=="rs") echo "selected";?>>Serbian</option>
                                 <option value="ru" <?php if (LANG=="ru") echo "selected";?>>Russian</option>
+                                <option value="pt_br" <?php if (LANG=="pt_br") echo "selected";?>>Brazilian Portuguese</option>
                                 <option value="zh_tw" <?php if (LANG=="zh_tw") echo "selected";?>>Taiwanese</option>
                             </select>
                         </td>
