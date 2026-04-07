@@ -4907,8 +4907,7 @@ References: User ID/Message ID, Mode
             // if they are not an alliance owner, simply check whether we have any Embassies
             // at lvl 1+ standing somewhere
             if (!$isOwner) {
-                // TODO: replace magic numbers by constants (18 = Embassy)
-                if ($this->getSingleFieldTypeCount($userData['id'], 18, '>=', 1, $use_cache) < $minimumExistingEmbassyRecords) {
+                if ($this->getSingleFieldTypeCount($userData['id'], BTYPE_EMBASSY, '>=', 1, $use_cache) < $minimumExistingEmbassyRecords) {
 
                     // the player has no more Embassies, evict them from the alliance
                     mysqli_query($this->dblink, 'UPDATE '.TB_PREFIX.'users SET alliance = 0 WHERE id = '.$userData['id']);
@@ -4969,8 +4968,7 @@ References: User ID/Message ID, Mode
                     ($userData['lvl'] <= $minAllianceEmbassyLevel)
                     &&
                     // check for standing Embassies with sufficient level
-                    // TODO: replace magic numbers by constants (18 = Embassy)
-                    ($this->getSingleFieldTypeCount($userData['id'], 18, '>=', $minAllianceEmbassyLevel, false, $use_cache) < $minimumExistingEmbassyRecords)
+                    ($this->getSingleFieldTypeCount($userData['id'], BTYPE_EMBASSY, '>=', $minAllianceEmbassyLevel, false, $use_cache) < $minimumExistingEmbassyRecords)
                 );
 
                 // the Embassy got damaged below a sufficient level and there are no more Embassies
