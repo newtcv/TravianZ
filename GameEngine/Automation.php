@@ -4568,39 +4568,99 @@ class Automation {
 
             //Rank climbers of the week
             $result = mysqli_query($database->dblink,"SELECT id, clp FROM ".TB_PREFIX."alidata ORDER BY clp DESC Limit 10");
-            $i=0;     while($row = mysqli_fetch_array($result)){
+            $i=0;
+            $allyClimbers = [];
+            while($row = mysqli_fetch_array($result)){
                 $i++;    $img="a1_".($i)."";
                 $quer="insert into ".TB_PREFIX."allimedal(allyid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '3', ".($i).", '".$allyweek."', '".$row['clp']."', '".$img."')";
                 $resul=mysqli_query($database->dblink,$quer);
+                $allyClimbers[] = (int) $row['id'];
+            }
+
+            //Pak de top3 rank climbers
+            if(count($allyClimbers) > 0) {
+                $ids_str = implode(',', $allyClimbers);
+                $query1 = "SELECT allyid, Count(*) as cnt FROM ".TB_PREFIX."allimedal WHERE allyid IN (".$ids_str.") AND categorie = 3 AND plaats<=3 GROUP BY allyid";
+                $result1 = mysqli_query($database->dblink, $query1);
+
+                $allyMedalCounts = [];
+                if($result1) {
+                    while($row1 = mysqli_fetch_assoc($result1)) {
+                        $allyMedalCounts[(int)$row1['allyid']] = (int)$row1['cnt'];
+                    }
+                }
+
+                foreach($allyClimbers as $allyId) {
+                    $count = isset($allyMedalCounts[$allyId]) ? $allyMedalCounts[$allyId] : 0;
+                    if($count == 3){
+                        $img="t200_1";
+                        $quer="insert into ".TB_PREFIX."allimedal(allyid, categorie, plaats, week, points, img) values(".$allyId.", '3', '0', '".$allyweek."', 'Three', '".$img."')";
+                        $resul=mysqli_query($database->dblink,$quer);
+                    }
+                    if($count == 5){
+                        $img="t201_1";
+                        $quer="insert into ".TB_PREFIX."allimedal(allyid, categorie, plaats, week, points, img) values(".$allyId.", '3', '0', '".$allyweek."', 'Five', '".$img."')";
+                        $resul=mysqli_query($database->dblink,$quer);
+                    }
+                    if($count == 10){
+                        $img="t202_1";
+                        $quer="insert into ".TB_PREFIX."allimedal(allyid, categorie, plaats, week, points, img) values(".$allyId.", '3', '0', '".$allyweek."', 'Ten', '".$img."')";
+                        $resul=mysqli_query($database->dblink,$quer);
+                    }
+                }
             }
 
             $result = mysqli_query($database->dblink,"SELECT * FROM ".TB_PREFIX."alidata ORDER BY ap DESC, id DESC Limit 10");
+            $topAttackers = [];
             while($row = mysqli_fetch_array($result)){
+                $topAttackers[] = $row;
+            }
 
-                //Pak de top10 verdedigers
-                $result2 = mysqli_query($database->dblink,"SELECT id FROM ".TB_PREFIX."alidata ORDER BY dp DESC, id DESC Limit 10");
-                while($row2 = mysqli_fetch_array($result2)){
-                    if($row['id']==$row2['id']){
+            //Pak de top10 verdedigers
+            $result2 = mysqli_query($database->dblink,"SELECT id FROM ".TB_PREFIX."alidata ORDER BY dp DESC, id DESC Limit 10");
+            $topDefenders = [];
+            while($row2 = mysqli_fetch_array($result2)){
+                $topDefenders[] = (int) $row2['id'];
+            }
 
-                        $query3="SELECT Count(*) FROM ".TB_PREFIX."allimedal WHERE allyid=".(int) $row['id']." AND categorie = 5";
-                        $result3=mysqli_query($database->dblink,$query3);
-                        $row3=mysqli_fetch_row($result3);
+            $matchingIds = [];
+            foreach($topAttackers as $row){
+                if(in_array((int)$row['id'], $topDefenders)){
+                    $matchingIds[] = (int) $row['id'];
+                }
+            }
+
+            if(count($matchingIds) > 0){
+                $ids_str = implode(',', $matchingIds);
+                $query3="SELECT allyid, Count(*) as cnt FROM ".TB_PREFIX."allimedal WHERE allyid IN (".$ids_str.") AND categorie = 5 GROUP BY allyid";
+                $result3=mysqli_query($database->dblink,$query3);
+                $medalCounts = [];
+                if($result3) {
+                    while($row3=mysqli_fetch_assoc($result3)){
+                        $medalCounts[(int)$row3['allyid']] = (int)$row3['cnt'];
+                    }
+                }
+
+                foreach($topAttackers as $row){
+                    $allyId = (int)$row['id'];
+                    if(in_array($allyId, $matchingIds)){
+                        $count = isset($medalCounts[$allyId]) ? $medalCounts[$allyId] : 0;
 
                         //Look what color the ribbon must have
-                        if($row3[0]<='2'){
-                            $img="t22".$row3[0]."_1";
-                            switch ($row3[0]) {
-                                case "0":
+                        if($count <= 2){
+                            $img="t22".$count."_1";
+                            switch ($count) {
+                                case 0:
                                     $tekst="";
                                     break;
-                                case "1":
+                                case 1:
                                     $tekst="twice ";
                                     break;
-                                case "2":
+                                case 2:
                                     $tekst="three times ";
                                     break;
                             }
-                            $quer="insert into ".TB_PREFIX."allimedal(allyid, categorie, plaats, week, points, img) values(".(int) $row['id'].", '5', '0', '".$allyweek."', '".$tekst."', '".$img."')";
+                            $quer="insert into ".TB_PREFIX."allimedal(allyid, categorie, plaats, week, points, img) values(".$allyId.", '5', '0', '".$allyweek."', '".$tekst."', '".$img."')";
                             $resul=mysqli_query($database->dblink,$quer);
                         }
                     }
